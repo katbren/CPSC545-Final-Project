@@ -8,5 +8,5 @@
 
 # Submit from the repo root:  sbatch slurm/01_prep_metabric.sbatch
 set -euo pipefail
-module load StdEnv/2023 r/4.4.0
-Rscript scripts/01_prep_metabric.R
+module load apptainer/1.3.5
+scripts/rscript.sh scripts/01_prep_metabric.R

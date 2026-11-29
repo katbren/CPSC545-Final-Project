@@ -1,0 +1,25 @@
+# env/decon.def — the shared conda env `decon` (environment.yml, R 4.5.3) as an Apptainer
+# image, for HPCs that discourage conda on the host (Fir). Built by slurm/00_r_container.sbatch
+# from the repo root (environment.yml is copied in). GitHub-only packages are installed
+# at pinned commits, the same way as in README "Setup":
+#   MuSiC      xuranw/MuSiC@f21fe67   (v1.0.0; its CRAN dependency MCMCpack comes from CRAN, as in README)
+#   BayesPrism Danko-Lab/BayesPrism@1905205   (v2.2.3; all dependencies from environment.yml)
+Bootstrap: docker
+From: mambaorg/micromamba:2.10.0-ubuntu24.04
+
+%files
+    environment.yml /opt/environment.yml
+
+%post
+    micromamba create -y -p /opt/env -f /opt/environment.yml
+    micromamba clean -a -y
+    export PATH=/opt/env/bin:$PATH
+    Rscript -e 'options(repos = c(CRAN = "https://cloud.r-project.org"))
+      remotes::install_github("xuranw/MuSiC@f21fe67f5670d5e9fca0ad7550abaae3423eb59c", upgrade = "never")
+      remotes::install_github("Danko-Lab/BayesPrism/BayesPrism@19052052a6f30833b27e2148294459b0ba2f923e",
+                              upgrade = "never", dependencies = FALSE)
+      for (p in c("MuSiC", "BayesPrism", "MCMCpack")) cat(p, as.character(packageVersion(p)), "\n")'
+
+%environment
+    export PATH=/opt/env/bin:$PATH
+    export R_LIBS_USER=/opt/env/no-user-library   # ignore any personal R library in $HOME

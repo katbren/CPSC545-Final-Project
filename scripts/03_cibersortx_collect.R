@@ -1,0 +1,74 @@
+#!/usr/bin/env Rscript
+# scripts/03_cibersortx_collect.R
+# =============================================================================
+# PURPOSE
+#   Convert one CIBERSORTx run (ref/cibersortx/<run>/fractions/) into the shared
+#   fraction format via deconv_utils.R::write_fractions(): rows = samples,
+#   columns = cell types, rows sum to 1 (negatives clipped, rows renormalised).
+#
+# RUNS -> OUTPUT
+#   wu_fine       results/fractions/metabric_cibersortx_wu.csv        (reproduction, 46 types)
+#   wu_major      results/fractions/metabric_cibersortx_wu_major.csv  (reproduction, 9 types)
+#   cmp_metabric  <cfg$results_dir>/metabric_cibersortx.csv           (comparison)
+#   cmp_fold<k>   ref/cibersortx/cmp_fold<k>/fractions.csv, and once every fold in
+#                 patient_folds.csv is done: <cfg$results_dir>/pseudobulk_cibersortx.csv
+#                 (all folds stacked, as run_nnls.R / run_music.R do)
+#   The reproduction runs don't depend on config.R settings, so they always go
+#   to results/fractions. Each output gets a *_qc.csv with P-value/Correlation/RMSE.
+#
+# HOW TO RUN   Rscript scripts/03_cibersortx_collect.R <run>   (the sbatch does this)
+# =============================================================================
+suppressPackageStartupMessages({ library(data.table); library(here) })
+source(here("scripts", "deconv_utils.R"))
+run <- commandArgs(trailingOnly = TRUE)[1]
+fdir <- here("ref", "cibersortx", run, "fractions")
+res_file <- file.path(fdir, "CIBERSORTx_Adjusted.txt")          # S-mode output
+if (!file.exists(res_file)) res_file <- file.path(fdir, "CIBERSORTx_Results.txt")
+res <- fread(res_file, check.names = FALSE)
+setnames(res, 1, "sample")
+qc_cols <- intersect(c("P-value", "Correlation", "RMSE"), names(res))
+qc <- res[, c("sample", qc_cols), with = FALSE]
+F <- as.matrix(res[, setdiff(names(res), c("sample", qc_cols)), with = FALSE])
+rownames(F) <- res$sample
+
+if (startsWith(run, "wu_")) {
+  out <- here("results", "fractions",
+              c(wu_fine = "metabric_cibersortx_wu.csv",
+                wu_major = "metabric_cibersortx_wu_major.csv")[[run]])
+  cell_types <- colnames(F)
+} else if (startsWith(run, "cmp_")) {
+  source(here("scripts", "config.R"))
+  labs <- fread(here("ref", "cibersortx", run, "data", "labels.tsv"))
+  colnames(F) <- labs$label[match(colnames(F), labs$safe)]
+  stopifnot(!anyNA(colnames(F)))
+  cell_types <- labs$label
+  out <- if (run == "cmp_metabric") here(cfg$results_dir, "metabric_cibersortx.csv")
+         else here("ref", "cibersortx", run, "fractions.csv")
+} else stop("unknown run: ", run)
+
+if (run %in% c("wu_fine", "wu_major", "cmp_metabric")) {   # METABRIC runs
+  samples <- readLines(here("data", "metabric_samples.txt"))
+  stopifnot(setequal(rownames(F), samples))
+  F <- F[samples, , drop = FALSE]
+}
+F[F < 0] <- 0
+rs <- rowSums(F)
+cat(sprintf("row sums before renormalising: %.4f - %.4f\n", min(rs), max(rs)))
+F <- F / rs
+
+write_fractions(F, cell_types, out)
+fwrite(qc, sub("\\.csv$", "_qc.csv", out))
+cat(sprintf("wrote %s: %d samples x %d cell types\n", out, nrow(F), length(cell_types)))
+
+# pseudo-bulk: stack the folds into one file once all of them are collected
+if (startsWith(run, "cmp_fold")) {
+  folds <- sort(unique(read.csv(here(cfg$out_dir, "patient_folds.csv"))$fold))
+  fs <- here("ref", "cibersortx", paste0("cmp_fold", folds), "fractions.csv")
+  if (all(file.exists(fs))) {
+    all_f <- do.call(rbind, lapply(fs, function(f) as.matrix(read.csv(f, row.names = 1, check.names = FALSE))))
+    pb <- here(cfg$results_dir, "pseudobulk_cibersortx.csv")
+    write_fractions(all_f, cell_types, pb)
+    fwrite(rbindlist(lapply(sub("\\.csv$", "_qc.csv", fs), fread)), sub("\\.csv$", "_qc.csv", pb))
+    cat(sprintf("all %d folds done: wrote %s (%d samples)\n", length(fs), pb, nrow(all_f)))
+  } else cat(sprintf("folds collected: %d of %d\n", sum(file.exists(fs)), length(fs)))
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 01_prep_metabric.R — prepare METABRIC bulk expression + clinical data.
 #
-# Input  (cBioPortal study brca_metabric, not committed; default location below,
+# Input  (cBioPortal study brca_metabric, not committed; default data/raw/metabric,
 #         override with env var METABRIC_DIR):
 #   data_mrna_illumina_microarray.txt   log2 Illumina intensities (NOT z-scores)
 #   data_clinical_patient.txt           first 4 lines are '#' comments
@@ -10,7 +10,8 @@
 # Output (relative to repo root):
 #   data/metabric_samples.txt           sample IDs used by EVERY method
 #   data/metabric_mixture_linear.txt    GeneSymbol + samples, linear (2^x), for CIBERSORTx
-#   data/metabric_expr.rds              list(log2 = , linear = ) gene x sample matrices
+#   ref/metabric_linear.rds             genes x samples matrix, linear (2^x)  [cfg$metabric_file]
+#   ref/metabric_log2.rds               genes x samples matrix, log2 as distributed
 #   data/metabric_clinical.tsv          merged clinical table + OS_event / DSS_event
 #   data/metabric_gene_symbol_map.tsv   original -> updated HGNC symbols
 #   ref/genes_common.txt                METABRIC ∩ scRNA genes (only if the scRNA
@@ -25,7 +26,7 @@ suppressPackageStartupMessages({
 })
 source("scripts/utils_symbols.R")
 
-raw_dir     <- Sys.getenv("METABRIC_DIR", file.path(Sys.getenv("HOME"), "scratch/cpsc545/raw/metabric"))
+raw_dir     <- Sys.getenv("METABRIC_DIR", "data/raw/metabric")
 # Gene symbols present in Brennan's Wu et al. scRNA reference (one per line,
 # already passed through update_symbols()). Step 4 is skipped until it exists.
 scrna_genes <- Sys.getenv("SCRNA_GENES", "ref/scrna_genes.txt")
@@ -130,7 +131,10 @@ msg("[samples] COHORT breakdown: %s",
 
 writeLines(samples, "data/metabric_samples.txt")
 fwrite(clin_out, "data/metabric_clinical.tsv", sep = "\t", na = "NA")
-saveRDS(list(log2 = log2X, linear = linX), "data/metabric_expr.rds")
+# genes x samples numeric matrices, all genes (methods subset to genes_common).
+# File names match cfg$metabric_file in scripts/config.R.
+saveRDS(linX,  "ref/metabric_linear.rds")
+saveRDS(log2X, "ref/metabric_log2.rds")
 
 write_mixture <- function(M, f) {
   out <- data.table(GeneSymbol = rownames(M), M)

@@ -70,7 +70,7 @@ cfg <- list(
   metabric_file = "ref/metabric_linear.rds",
 
   # ---- Shared gene list (scRNA-METABRIC overlap, one gene symbol per line) ----
-  common_genes_file = "ref/common_genes.txt",
+  common_genes_file = "ref/genes_common.txt",
 
   # ---- Quick test mode ----
   dev_mode = TRUE,            # TRUE: tiny run to test code. FALSE: full run for real results.

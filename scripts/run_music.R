@@ -23,7 +23,7 @@
 # BEFORE RUNNING
 #   - conda activate decon ; run from the repo root; on an interactive node.
 #   - Pseudo-bulk mode: scripts/simulate_pseudobulk.R has been run.
-#   - METABRIC mode: Steven's ref/metabric_linear.rds and ref/common_genes.txt exist.
+#   - METABRIC mode: Steven's ref/metabric_linear.rds and ref/genes_common.txt exist.
 #
 # HOW TO RUN
 #   Rscript scripts/run_music.R pseudobulk    # all folds, each with its own reference

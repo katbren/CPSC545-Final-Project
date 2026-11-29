@@ -8,24 +8,60 @@ MuSiC is a tool that came from GitHub and requires separate installation. Run th
 conda env create -f environment.yml
 conda activate decon
 R -e 'remotes::install_github("xuranw/MuSiC@f21fe67f5670d5e9fca0ad7550abaae3423eb59c")'
+R -e 'remotes::install_github("Danko-Lab/BayesPrism/BayesPrism@19052052a6f30833b27e2148294459b0ba2f923e", upgrade = "never", dependencies = FALSE)'
 ```
 
-This should install v1.0.0 of MuSiC at the specified commit used to initially run this analysis.
+This should install v1.0.0 of MuSiC and v2.2.3 of BayesPrism at the commits used for this analysis.
+
+### Same env as an Apptainer image (HPCs without conda, e.g. Fir)
+
+`sbatch slurm/00_r_container.sbatch` builds `ref/containers/decon.sif` from `environment.yml`
+(`env/decon.def`: micromamba + the same MuSiC commit as above + BayesPrism at a pinned commit).
+`scripts/rscript.sh` then replaces `Rscript`. Rebuild after any change to `environment.yml`.
+**HGNChelper is pinned to 0.8.16** in `environment.yml`: other versions map symbols differently and
+would not reproduce `ref/genes_common.txt`.
+
+`config.R` reads `DEV_MODE` from the environment (default `TRUE`); full runs pass
+`sbatch --export=ALL,DEV_MODE=FALSE ...`.
 
 ### METABRIC prep (Steven)
 
-Raw METABRIC files (cBioPortal `brca_metabric`) go in `~/scratch/cpsc545/raw/metabric`
-(override with `METABRIC_DIR`):
+Raw METABRIC files (cBioPortal `brca_metabric`) go in `data/raw/metabric` (may be a link to your own
+scratch space; override with `METABRIC_DIR`). Then, from the repo root: `sbatch slurm/01_prep_metabric.sbatch`.
+
+Outputs: `ref/metabric_linear.rds` and `ref/metabric_log2.rds` (genes x samples), `data/metabric_samples.txt`,
+`data/metabric_clinical.tsv`, `data/metabric_mixture_linear[_common].txt` (CIBERSORTx), and, when the scRNA
+gene list is given (`SCRNA_GENES=...`), `ref/genes_common.txt`.
+
+**Gene symbols:** both datasets go through `update_symbols()` in `scripts/utils_symbols.R` (HGNChelper,
+built-in map); counts of symbols that merge are summed.
+
+### CIBERSORTx (Steven)
+
+Two sets of runs, both with Wu et al.'s CIBERSORTx settings (`slurm/02_cibersortx.sbatch`):
+
+- **Reproduction (Aim 1)**, reference built as in Wu's code (`scripts/02_cibersortx_ref.R`: `celltype_subset`,
+  cycling states merged -> 46 types, 15% of cells per type): `sbatch slurm/02_cibersortx.sbatch wu_fine`
+  (and `wu_major`). Output `results/fractions/metabric_cibersortx_wu[_major].csv`.
+- **Method comparison**, same reference cells/labels/genes as every method (`config.R`):
+  `sbatch --export=ALL,DEV_MODE=FALSE slurm/02b_cibersortx_compare_export.sbatch metabric|pseudobulk`, then
+  `sbatch --export=ALL,DEV_MODE=FALSE slurm/02_cibersortx.sbatch cmp_metabric` / `cmp_fold<k>`.
+  Output `<results_dir>/metabric_cibersortx.csv` and, once all folds are done, `pseudobulk_cibersortx.csv`.
+
+Needs the CIBERSORTx Docker image as `ref/containers/cibersortx_fractions.sif`
+(`apptainer pull ... docker://cibersortx/fractions:latest`) and `~/.cibersortx` with
+`CIBERSORTX_USER=` / `CIBERSORTX_TOKEN=` (chmod 600).
+
+### BayesPrism (Steven)
+
+`scripts/run_bayesprism.R` (settings `bp_*` in `config.R`), same reference cells/labels/genes as every method.
+Estimates are **UMI fractions**: score against `fold*_truth_umifrac.csv`.
 
 ```
-mkdir -p ~/scratch/cpsc545/raw/metabric && cd ~/scratch/cpsc545/raw/metabric
-for f in data_clinical_patient.txt data_clinical_sample.txt data_mrna_illumina_microarray.txt; do
-  curl -sSLO "https://media.githubusercontent.com/media/cBioPortal/datahub/master/public/brca_metabric/$f"; done
+sbatch --time=02:00:00 --cpus-per-task=8 --mem=32G slurm/04_bayesprism.sbatch pseudobulk   # dev test
+sbatch --export=ALL,DEV_MODE=FALSE slurm/04_bayesprism.sbatch pseudobulk
+sbatch --export=ALL,DEV_MODE=FALSE slurm/04_bayesprism.sbatch metabric
 ```
 
-Then, from the repo root: `sbatch slurm/01_prep_metabric.sbatch`. Outputs go to `data/` (samples list,
-clinical table, linear mixture for CIBERSORTx, log2/linear `.rds`).
-
-**Gene symbols:** both datasets should go through `update_symbols()` in `scripts/utils_symbols.R`
-(HGNChelper, built-in map). Put the scRNA gene list at `ref/scrna_genes.txt` (or set `SCRNA_GENES`)
-and rerun step 01 to write `ref/genes_common.txt`.
+Outputs in `<results_dir>`: `<dataset>_bayesprism.csv` (final theta), `_initial.csv`, `_log.txt`.
+`slurm/01b_sc_ref_pseudobulk.sbatch` builds `ref/wu_sc_raw.rds` and the dev + full pseudo-bulk on Steven's HPC.
