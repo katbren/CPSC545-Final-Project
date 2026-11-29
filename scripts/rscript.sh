@@ -6,4 +6,8 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 command -v apptainer >/dev/null || module load apptainer/1.3.5
+# --cleanenv drops host variables; pass on the ones the R scripts read.
+for v in DEV_MODE ARM SLURM_CPUS_PER_TASK WU_DIR SUBSAMPLE_FRACTION; do
+  if [ -n "${!v:-}" ] && [ -z "$(printenv "APPTAINERENV_$v" || true)" ]; then export "APPTAINERENV_$v=${!v}"; fi
+done
 exec apptainer exec --cleanenv --pwd "$ROOT" "$ROOT/ref/containers/decon.sif" Rscript "$@"

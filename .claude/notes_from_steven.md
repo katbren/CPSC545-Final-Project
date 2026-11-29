@@ -45,14 +45,18 @@ METABRIC: 1,980 tumours with expression + OS (Wu used 1,985). Symbols updated wi
 2. **HGNChelper must be 0.8.16** in the `decon` env (`packageVersion("HGNChelper")`). Versions use
    different HGNC tables: 0.8.15 updates 677 METABRIC symbols instead of 791 and gives 20,186 genes,
    so `genes_common.txt` would not reproduce.
-3. **Cell-type decisions (`merge_map`, `drop_types`), still empty = 49 types.** Our suggestion:
-   - Merge the four cycling states into `"Cycling"`. That is what Wu's code does; it gives 46 types.
-   - For the comparison only, drop `Myeloid_c5_Macrophage_3_SIGLEC1`. All of its 26 cells come from
-     one patient, so it can't be held out in the folds, and your report shows it missing from a
-     fold's reference. That leaves 45, which matches the paper's count. Our best explanation of
-     Wu's 45 vs 46 is that this type was dropped from their accuracy figure. That is not confirmed.
-   - The CIBERSORTx *reproduction* run keeps Wu's 46 regardless.
-   Please agree on these before the full runs. Every method reads them from `config.R`.
+3. **Cell-type decisions: done in Brennan's 2bc89d8** (46 types; comparison arm 45 on METABRIC via
+   `ref_min_patients = 2`; Option B in the simulator). Two additions from Steven:
+   - Fig. 8a shows 46 states (SIGLEC1 included), so 46 matches the paper; the legend's "45" looks
+     like a typo. The earlier idea that Wu dropped SIGLEC1 is withdrawn.
+   - Wu's Methods move every cancer cell with proliferation score > 0 into Cycling. GEO's
+     "Cancer Cycling" label already is that assignment (93.6% agreement with an 11-gene z-scored
+     score > 0, Steven's `ref/checks/cycling_score.R`), so merging the labels is enough.
+   - Dev check on Fir (2026-11-29, comparison arm): labels 46; simulator 43/46 testable, fold 1
+     excludes FCGR3A + GZMK, fold 2 SIGLEC1; references exclude 3/1/1/1/1 types, as expected.
+     `md5sum ref/pseudobulk_comparison_dev/patient_folds.csv` = 2d5f959bdd257a73d5d895afa9f80f95,
+     `fold1_truth_cellfrac.csv` = b8069b052c4e946b6a18708074877f78. Please compare with yours.
+
 4. **Stacking folds in `run_nnls.R` (likely bug, full mode).** `do.call(rbind, all_frac)` stacks
    per-fold matrices whose columns are that fold's *reference* types, and these differ between folds.
    For example, SIGLEC1 is absent from the reference of the fold that holds its only patient. `rbind` then fails ("number of columns of matrices
@@ -70,7 +74,7 @@ METABRIC: 1,980 tumours with expression + OS (Wu used 1,985). Symbols updated wi
 |---|---|---|---|
 | CIBERSORTx (comparison) | `metabric_cibersortx.csv`, `pseudobulk_cibersortx.csv` (+ `_qc.csv`) | cells | `_truth_cellfrac.csv` |
 | BayesPrism | `metabric_bayesprism.csv`, `pseudobulk_bayesprism.csv` (+ `_initial.csv`, `_log.txt`) | UMIs | `_truth_umifrac.csv` |
-| CIBERSORTx (Wu reproduction) | `results/fractions/metabric_cibersortx_wu[_major].csv` (46 / 9 types, Wu's labels) | cells | n/a (METABRIC only) |
+| CIBERSORTx (Wu reproduction) | `results/fractions/metabric_cibersortx_wu[_major].csv` (46 / 9 types, Wu's labels, as Fig. 8a) | cells | n/a (METABRIC only) |
 
 - Both comparison methods use `load_sc`, `select_reference_cells` and `make_jobs`. They therefore
   get the same reference cells per fold (fold k: other folds' patients only, seed `cfg$seed + k`)

@@ -8,7 +8,13 @@
 #  extract_sparse_matrix_for_celltype_signatures):
 #   * level "fine":  celltype_subset; every label containing "Cycling" or "MKI67"
 #                    merged into one "Cycling" state  -> 46 types
-#                    (paper text says 45; Wu's own code yields 46)
+#                    (Fig. 8a shows 46 states; the legend's "45" looks like a typo)
+#                    Wu's Methods also move every neoplastic cell with a
+#                    proliferation score > 0 into Cycling. GEO's "Cancer Cycling"
+#                    label already is that assignment: an 11-gene z-scored score
+#                    (BIRC5 ... UBE2C) > 0 agrees with it for 93.6% of the 24,489
+#                    cancer cells (ref/checks/cycling_score.R, job 7137836).
+#                    So the labels are used as published, not re-derived.
 #   * level "major": celltype_major as-is (9 types)
 #   * labels cleaned as Wu: spaces -> "_", "+" and "-" removed
 #   * 15% of cells per cell type, set.seed(123), dplyr::sample_frac (as Wu)

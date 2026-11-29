@@ -14,10 +14,16 @@ From: mambaorg/micromamba:2.10.0-ubuntu24.04
     micromamba create -y -p /opt/env -f /opt/environment.yml
     micromamba clean -a -y
     export PATH=/opt/env/bin:$PATH
-    Rscript -e 'options(repos = c(CRAN = "https://cloud.r-project.org"))
-      remotes::install_github("xuranw/MuSiC@f21fe67f5670d5e9fca0ad7550abaae3423eb59c", upgrade = "never")
-      remotes::install_github("Danko-Lab/BayesPrism/BayesPrism@19052052a6f30833b27e2148294459b0ba2f923e",
-                              upgrade = "never", dependencies = FALSE)
+    # Pinned commits fetched from codeload.github.com (the API endpoint used by
+    # install_github is rate-limited for unauthenticated requests from shared cluster IPs).
+    # timeout: the MuSiC tarball is large and R's default 60 s download timeout is too short.
+    Rscript -e 'options(repos = c(CRAN = "https://cloud.r-project.org"), timeout = 1800)
+      get <- function(repo, sha) { f <- tempfile(fileext = ".tar.gz")
+        download.file(sprintf("https://codeload.github.com/%s/tar.gz/%s", repo, sha), f, mode = "wb")
+        d <- tempfile(); untar(f, exdir = d); list.dirs(d, recursive = FALSE)[1] }
+      remotes::install_local(get("xuranw/MuSiC", "f21fe67f5670d5e9fca0ad7550abaae3423eb59c"), upgrade = "never")
+      remotes::install_local(file.path(get("Danko-Lab/BayesPrism", "19052052a6f30833b27e2148294459b0ba2f923e"), "BayesPrism"),
+                             upgrade = "never", dependencies = FALSE)
       for (p in c("MuSiC", "BayesPrism", "MCMCpack")) cat(p, as.character(packageVersion(p)), "\n")'
 
 %environment
