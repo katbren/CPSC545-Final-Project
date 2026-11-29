@@ -15,7 +15,7 @@
 #   * raw UMI counts (integers checked)
 # Project-specific deviations (fixed decisions): symbols updated with
 # utils_symbols.R (counts of merged symbols summed), genes restricted to
-# ref/genes_common.txt.
+# resources/genes_common.txt.
 #
 # Usage: Rscript scripts/02_cibersortx_ref.R <fine|major> <out_dir>
 #   writes <out_dir>/refsample.txt (GeneSymbol + one column per cell, header = label)
@@ -76,7 +76,7 @@ msg("[counts] %d genes x %d cells, integer counts OK", nrow(M), ncol(M))
 upd <- update_symbols(rownames(M))
 f   <- factor(upd)
 M   <- Matrix::fac2sparse(f) %*% M          # sums rows sharing an updated symbol
-common <- readLines("ref/genes_common.txt")
+common <- readLines("resources/genes_common.txt")
 miss <- setdiff(common, rownames(M))
 if (length(miss)) stop(length(miss), " genes_common genes missing from scRNA, e.g. ", miss[1])
 M <- M[common, ]

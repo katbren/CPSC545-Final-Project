@@ -3,6 +3,8 @@
 #
 #   update_symbols(x)       -> character vector of updated symbols (same length)
 #   symbol_update_table(x)  -> data.frame(original, updated, changed)
+#   update_row_symbols(M)   -> genes x columns matrix with updated row symbols; rows that
+#                              map to the same symbol are summed (counts / linear values only)
 #
 # Rules (HGNChelper, built-in offline map => reproducible):
 #   * approved symbols are kept as-is
@@ -25,4 +27,12 @@ symbol_update_table <- function(x) {
 update_symbols <- function(x) {
   tab <- symbol_update_table(x)
   tab$updated[match(x, tab$original)]
+}
+
+# Approved symbols are kept as-is, so this is a no-op on already-updated rows
+# (e.g. METABRIC, or a matrix that has been through it once).
+update_row_symbols <- function(M) {
+  sym <- update_symbols(rownames(M))
+  if (!anyDuplicated(sym)) { rownames(M) <- sym; return(M) }
+  if (inherits(M, "sparseMatrix")) Matrix::fac2sparse(factor(sym)) %*% M else rowsum(M, sym)
 }

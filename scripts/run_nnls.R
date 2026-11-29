@@ -25,14 +25,19 @@
 # BEFORE RUNNING
 #   - conda activate decon ; run from the repo root; on an interactive node.
 #   - Pseudo-bulk mode: scripts/simulate_pseudobulk.R has been run.
-#   - METABRIC mode: Steven's ref/metabric_linear.rds and ref/genes_common.txt exist.
+#   - METABRIC mode: Steven's ref/metabric_linear.rds and resources/genes_common.txt exist.
+#
+# ANALYSIS ARMS (cfg$arm, config.R)
+#   The reference includes only types with >= cfg$ref_min_patients patients (each
+#   >= min_donor_cells cells): 2 in "comparison", 1 in "reproduction". Excluded types
+#   are written as 0 and listed in the log.
 #
 # HOW TO RUN
 #   Rscript scripts/run_nnls.R pseudobulk     # all folds, each with its own reference
 #   Rscript scripts/run_nnls.R metabric       # METABRIC, reference from all 26 patients
-#   (No argument = pseudobulk.)
+#   (No argument = pseudobulk.)  Other arm: ARM=reproduction Rscript scripts/run_nnls.R ...
 #
-# OUTPUTS (in cfg$results_dir)
+# OUTPUTS (in cfg$results_dir = results/<arm>/fractions/; dev: ref/results_dev/<arm>/)
 #   <dataset>_nnls.csv          samples x cell types, fractions (agreed format)
 #   <dataset>_nnls_markers.csv  marker genes used, per job and cell type
 #   <dataset>_nnls_log.txt      reference size, genes used, missing types, warnings
@@ -57,6 +62,7 @@ lib_all <- Matrix::colSums(sc$counts)        # library size per cell, on ALL gen
 
 log_lines <- c(sprintf("NNLS | mode: %s | %s | %s", mode,
                        if (cfg$dev_mode) "DEV MODE" else "FULL RUN", format(Sys.time())),
+               cfg$arm_line,
                sprintf("Settings: n_markers=%d, min_cpm=%g, scale_genes=%s, ref_max_cells=%d",
                        cfg$nnls_n_markers, cfg$nnls_min_cpm, cfg$nnls_scale_genes, cfg$ref_max_cells))
 all_frac    <- list()
@@ -126,7 +132,8 @@ for (job in jobs) {
   log_lines <- c(log_lines, "",
     sprintf("[%s] reference: %d cells from %d patients | genes shared with bulk: %d | markers used: %d",
             job$name, length(ref_idx), length(job$ref_patients), length(genes), length(markers)),
-    sprintf("  types missing from reference (written as 0): %s",
+    sprintf("  types excluded from reference (< %d patients with >= %d cells; written as 0): %s",
+            cfg$ref_min_patients, cfg$min_donor_cells,
             if (length(missing)) paste(missing, collapse = "; ") else "none"),
     sprintf("  types with fewer than %d markers: %s", cfg$nnls_n_markers,
             if (length(few_mark)) paste(sprintf("%s (%d)", few_mark,
@@ -135,7 +142,7 @@ for (job in jobs) {
   cat(sprintf("%s done: %d samples\n", job$name, ncol(B)))
 }
 
-frac_all <- do.call(rbind, all_frac)
+frac_all <- stack_fractions(all_frac, sc$cell_types)
 write_fractions(frac_all, sc$cell_types, here(cfg$results_dir, sprintf("%s_nnls.csv", dataset)))
 write.csv(do.call(rbind, all_markers), here(cfg$results_dir, sprintf("%s_nnls_markers.csv", dataset)),
           row.names = FALSE)

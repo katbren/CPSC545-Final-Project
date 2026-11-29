@@ -2,7 +2,7 @@
 # image, for HPCs that discourage conda on the host (Fir). Built by slurm/00_r_container.sbatch
 # from the repo root (environment.yml is copied in). GitHub-only packages are installed
 # at pinned commits, the same way as in README "Setup":
-#   MuSiC      xuranw/MuSiC@f21fe67   (v1.0.0; its CRAN dependency MCMCpack comes from CRAN, as in README)
+#   MuSiC      xuranw/MuSiC@f21fe67   (v1.0.0; its dependency MCMCpack is pinned in environment.yml)
 #   BayesPrism Danko-Lab/BayesPrism@1905205   (v2.2.3; all dependencies from environment.yml)
 Bootstrap: docker
 From: mambaorg/micromamba:2.10.0-ubuntu24.04

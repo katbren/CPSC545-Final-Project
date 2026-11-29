@@ -162,6 +162,7 @@ dependencies:
   - r-mass=7.3_66
   - r-matrix=1.7_6
   - r-matrixstats=1.5.0
+  - r-mcmcpack=1.7_1
   - r-munsell=0.5.1
   - r-nmf=0.21.0
   - r-nnls=1.6

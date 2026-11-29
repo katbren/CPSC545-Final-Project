@@ -14,8 +14,9 @@
 #   ref/metabric_log2.rds               genes x samples matrix, log2 as distributed
 #   data/metabric_clinical.tsv          merged clinical table + OS_event / DSS_event
 #   data/metabric_gene_symbol_map.tsv   original -> updated HGNC symbols
-#   ref/genes_common.txt                METABRIC ∩ scRNA genes (only if the scRNA
-#                                       gene list exists, see SCRNA_GENES below)
+#   resources/genes_common.txt          METABRIC ∩ scRNA genes (only if the scRNA
+#                                       gene list exists, see SCRNA_GENES below;
+#                                       tracked in git so both HPCs use the same list)
 #   data/metabric_mixture_linear_common.txt   mixture restricted to genes_common
 #
 # Usage: Rscript scripts/01_prep_metabric.R     (run from the repo root; see
@@ -151,10 +152,11 @@ if (file.exists(scrna_genes)) {
   common <- sort(intersect(rownames(log2X), sc))
   msg("[genes] METABRIC %d | scRNA %d | common %d",
       nrow(log2X), length(sc), length(common))
-  writeLines(common, "ref/genes_common.txt")
+  dir.create("resources", showWarnings = FALSE)
+  writeLines(common, "resources/genes_common.txt")
   write_mixture(linX[common, ], "data/metabric_mixture_linear_common.txt")
 } else {
-  msg("[genes] %s not found — skipping ref/genes_common.txt (rerun once it exists)",
+  msg("[genes] %s not found — skipping resources/genes_common.txt (rerun once it exists)",
       scrna_genes)
 }
 

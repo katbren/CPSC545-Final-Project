@@ -7,14 +7,16 @@
 #   columns = cell types, rows sum to 1 (negatives clipped, rows renormalised).
 #
 # RUNS -> OUTPUT
-#   wu_fine       results/fractions/metabric_cibersortx_wu.csv        (reproduction, 46 types)
-#   wu_major      results/fractions/metabric_cibersortx_wu_major.csv  (reproduction, 9 types)
-#   cmp_metabric  <cfg$results_dir>/metabric_cibersortx.csv           (comparison)
+#   wu_fine       results/reproduction/fractions/metabric_cibersortx_wu.csv        (46 types)
+#   wu_major      results/reproduction/fractions/metabric_cibersortx_wu_major.csv  (9 types)
+#   cmp_metabric  <cfg$results_dir>/metabric_cibersortx.csv           (comparison arm)
 #   cmp_fold<k>   ref/cibersortx/cmp_fold<k>/fractions.csv, and once every fold in
 #                 patient_folds.csv is done: <cfg$results_dir>/pseudobulk_cibersortx.csv
 #                 (all folds stacked, as run_nnls.R / run_music.R do)
 #   The reproduction runs don't depend on config.R settings, so they always go
-#   to results/fractions. Each output gets a *_qc.csv with P-value/Correlation/RMSE.
+#   to results/reproduction/fractions (the reproduction arm's folder). The cmp_*
+#   runs are comparison-arm only (02b_cibersortx_ref_compare.R enforces this).
+#   Each output gets a *_qc.csv with P-value/Correlation/RMSE.
 #
 # HOW TO RUN   Rscript scripts/03_cibersortx_collect.R <run>   (the sbatch does this)
 # =============================================================================
@@ -32,7 +34,7 @@ F <- as.matrix(res[, setdiff(names(res), c("sample", qc_cols)), with = FALSE])
 rownames(F) <- res$sample
 
 if (startsWith(run, "wu_")) {
-  out <- here("results", "fractions",
+  out <- here("results", "reproduction", "fractions",
               c(wu_fine = "metabric_cibersortx_wu.csv",
                 wu_major = "metabric_cibersortx_wu_major.csv")[[run]])
   cell_types <- colnames(F)

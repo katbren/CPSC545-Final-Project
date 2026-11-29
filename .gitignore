@@ -1,6 +1,9 @@
 data/
 ref/
+# logs/ contents are ignored; only the empty .gitkeep is tracked so the folder exists
+# on a fresh clone (sbatch --output=logs/... fails if the folder is missing)
 logs/*
 !logs/.gitkeep
 *.rds
 .claude/settings.local.json
+CLAUDE.local.md

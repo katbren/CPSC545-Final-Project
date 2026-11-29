@@ -6,6 +6,10 @@
 #   labels, reference cells and genes as every other method (config.R +
 #   deconv_utils.R: load_sc, select_reference_cells, make_jobs).
 #   For the Wu et al. reproduction (Aim 1) use scripts/02_cibersortx_ref.R.
+#   Comparison arm only (cfg$arm == "comparison", the default): the reference keeps
+#   types with >= cfg$ref_min_patients (= 2) patients (deconv_utils.R); excluded
+#   types are filled with 0 by 03_cibersortx_collect.R. Stops in any other arm,
+#   because ref/cibersortx/cmp_<job>/ is not split by arm.
 #
 # HOW TO RUN (repo root, on a compute node / sbatch)
 #   Rscript scripts/02b_cibersortx_ref_compare.R metabric
@@ -20,7 +24,7 @@
 #                   (03_cibersortx_collect.R maps back and fills missing types with 0)
 #
 # GENES  Symbols in the scRNA counts are updated with utils_symbols.R (counts of
-#   merged symbols summed) so they match ref/genes_common.txt, then restricted to
+#   merged symbols summed) so they match resources/genes_common.txt, then restricted to
 #   genes in the bulk matrix and genes_common.
 # =============================================================================
 suppressPackageStartupMessages({ library(Matrix); library(data.table); library(here) })
@@ -32,7 +36,10 @@ mode <- match.arg(commandArgs(trailingOnly = TRUE)[1], c("metabric", "pseudobulk
 need <- c("ref_max_cells", "metabric_file", "results_dir")
 if (length(miss <- setdiff(need, names(cfg))))
   stop("config.R is missing ", paste(miss, collapse = ", "),
-       " - merge scripts/config_new.R into scripts/config.R first")
+       " - scripts/config.R is out of date (missing fields above)")
+if (cfg$arm != "comparison")
+  stop("02b exports the comparison arm only (cfg$arm = '", cfg$arm,
+       "'); use scripts/02_cibersortx_ref.R for the reproduction", call. = FALSE)
 if (cfg$dev_mode) warning("dev_mode = TRUE: ref_max_cells = ", cfg$ref_max_cells,
                           " (test run only)", call. = FALSE)
 

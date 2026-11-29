@@ -19,10 +19,12 @@ This should install v1.0.0 of MuSiC and v2.2.3 of BayesPrism at the commits used
 (`env/decon.def`: micromamba + the same MuSiC commit as above + BayesPrism at a pinned commit).
 `scripts/rscript.sh` then replaces `Rscript`. Rebuild after any change to `environment.yml`.
 **HGNChelper is pinned to 0.8.16** in `environment.yml`: other versions map symbols differently and
-would not reproduce `ref/genes_common.txt`.
+would not reproduce `resources/genes_common.txt`.
 
 `config.R` reads `DEV_MODE` from the environment (default `TRUE`); full runs pass
-`sbatch --export=ALL,DEV_MODE=FALSE ...`.
+`sbatch --export=ALL,DEV_MODE=FALSE ...`. It also reads `ARM` (default `comparison`; or
+`reproduction`), which sets `ref_min_patients` (2 / 1) and the output folders:
+`ref/pseudobulk_<arm>[_dev]/` and `results/<arm>/fractions/` (dev: `ref/results_dev/<arm>/`).
 
 ### METABRIC prep (Steven)
 
@@ -31,7 +33,7 @@ scratch space; override with `METABRIC_DIR`). Then, from the repo root: `sbatch 
 
 Outputs: `ref/metabric_linear.rds` and `ref/metabric_log2.rds` (genes x samples), `data/metabric_samples.txt`,
 `data/metabric_clinical.tsv`, `data/metabric_mixture_linear[_common].txt` (CIBERSORTx), and, when the scRNA
-gene list is given (`SCRNA_GENES=...`), `ref/genes_common.txt`.
+gene list is given (`SCRNA_GENES=...`), `resources/genes_common.txt` (tracked in git).
 
 **Gene symbols:** both datasets go through `update_symbols()` in `scripts/utils_symbols.R` (HGNChelper,
 built-in map); counts of symbols that merge are summed.
@@ -42,7 +44,7 @@ Two sets of runs, both with Wu et al.'s CIBERSORTx settings (`slurm/02_cibersort
 
 - **Reproduction (Aim 1)**, reference built as in Wu's code (`scripts/02_cibersortx_ref.R`: `celltype_subset`,
   cycling states merged -> 46 types, 15% of cells per type): `sbatch slurm/02_cibersortx.sbatch wu_fine`
-  (and `wu_major`). Output `results/fractions/metabric_cibersortx_wu[_major].csv`.
+  (and `wu_major`). Output `results/reproduction/fractions/metabric_cibersortx_wu[_major].csv`.
 - **Method comparison**, same reference cells/labels/genes as every method (`config.R`):
   `sbatch --export=ALL,DEV_MODE=FALSE slurm/02b_cibersortx_compare_export.sbatch metabric|pseudobulk`, then
   `sbatch --export=ALL,DEV_MODE=FALSE slurm/02_cibersortx.sbatch cmp_metabric` / `cmp_fold<k>`.

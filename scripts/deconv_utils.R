@@ -13,11 +13,20 @@
 #
 # WHAT'S IN HERE
 #   load_sc()                 load single-cell data, apply label decisions from config.R
-#   select_reference_cells()  pick reference cells for a set of patients (capped, fixed seed)
+#   reference_types()         cell types allowed in a reference (shared ref_min_patients rule)
+#   select_reference_cells()  pick reference cells for a set of patients (allowed types only,
+#                             capped, fixed seed)
 #   load_common_genes()       read the shared scRNA-METABRIC gene list
 #   make_jobs()               list what to deconvolve: each pseudo-bulk fold, or METABRIC
 #   check_bulk()              sanity checks on a bulk matrix before deconvolving it
+#   stack_fractions()         pad each job's fractions to all cell types (0), then stack
 #   write_fractions()         save fractions in the agreed format and check rows sum to 1
+#
+# ANALYSIS ARMS (cfg$arm, set in config.R)
+#   Every reference built here (NNLS, MuSiC, BayesPrism, CIBERSORTx comparison export)
+#   includes a cell type only if >= cfg$ref_min_patients reference patients each have
+#   >= cfg$min_donor_cells cells of it: 2 in the "comparison" arm (identical types for
+#   all methods), 1 in the "reproduction" arm. Excluded types are written as 0.
 #
 # AGREED OUTPUT FORMAT (all methods, both teammates)
 #   One CSV per method and dataset: rows = samples, columns = ALL cell types
@@ -30,16 +39,21 @@ suppressPackageStartupMessages({
   library(Matrix)
   library(here)
 })
+source(here("scripts", "utils_symbols.R"))   # update_symbols(), update_row_symbols()
 
 # ---- Load single-cell data and apply label decisions (merge / drop) ---------
 # Returns list(counts = genes x cells, meta = per-cell table with added columns
 # `label`, `patient`, `subtype`, cell_types = sorted unique labels).
-# NOTE: simulate_pseudobulk.R applies the same rules with its own copy of this code.
+# Gene symbols are updated to current HGNC (utils_symbols.R; counts of symbols that
+# merge are summed) so they match resources/genes_common.txt and METABRIC.
+# NOTE: simulate_pseudobulk.R applies the same label rules with its own copy of this
+# code, and keeps the ORIGINAL symbols; make_jobs() updates the pseudo-bulk to match.
 load_sc <- function(cfg) {
   sc     <- readRDS(here(cfg$sc_rds))
   counts <- sc$counts
   meta   <- sc$meta
   stopifnot(identical(colnames(counts), rownames(meta)))
+  counts <- update_row_symbols(counts)
 
   label <- as.character(meta[[cfg$label_col]])
   to_merge <- label %in% names(cfg$merge_map)
@@ -55,13 +69,26 @@ load_sc <- function(cfg) {
   list(counts = counts, meta = meta, cell_types = sort(unique(meta$label)))
 }
 
+# ---- Cell types allowed in a reference (shared rule) -------------------------
+# A type is included only if at least cfg$ref_min_patients of `patients` each have
+# >= cfg$min_donor_cells cells of it. simulate_pseudobulk.R applies the same rule to
+# each fold's training patients (Option B), so a fold never contains a type its
+# reference lacks.
+reference_types <- function(meta, patients, cfg) {
+  in_ref <- meta$patient %in% patients
+  n      <- table(meta$label[in_ref], meta$patient[in_ref])   # types x patients
+  sort(rownames(n)[rowSums(n >= cfg$min_donor_cells) >= cfg$ref_min_patients])
+}
+
 # ---- Pick the reference cells for a given set of patients -------------------
-# At most cfg$ref_max_cells cells per patient per type, chosen at random with a
-# fixed seed. Same patients + same seed -> same cells, whichever method calls it.
+# Only types passing reference_types(); at most cfg$ref_max_cells cells per patient
+# per type, chosen at random with a fixed seed. Same patients + same seed -> same
+# cells, whichever method calls it.
 # Returns column indices into the counts matrix.
 select_reference_cells <- function(meta, patients, cfg, seed) {
   set.seed(seed)
-  idx    <- which(meta$patient %in% patients)
+  idx    <- which(meta$patient %in% patients &
+                  meta$label %in% reference_types(meta, patients, cfg))
   groups <- split(idx, paste(meta$patient[idx], meta$label[idx], sep = "||"))
   picked <- lapply(groups, function(g) {
     if (length(g) <= cfg$ref_max_cells) g else g[sample.int(length(g), cfg$ref_max_cells)]
@@ -86,6 +113,8 @@ load_common_genes <- function(cfg, required = FALSE) {
 #                      patients (never the fold's own test patients).
 # mode = "metabric"  : one job, reference from all patients.
 # Each job: list(name, bulk = genes x samples matrix, ref_patients, seed)
+# Pseudo-bulk is built from the original scRNA symbols, so its rows are updated
+# here exactly as load_sc() updates the reference (METABRIC is already updated).
 make_jobs <- function(mode, cfg, all_patients) {
   if (mode == "pseudobulk") {
     f <- here(cfg$out_dir, "patient_folds.csv")
@@ -93,7 +122,7 @@ make_jobs <- function(mode, cfg, all_patients) {
     folds <- read.csv(f, stringsAsFactors = FALSE)
     lapply(sort(unique(folds$fold)), function(k) list(
       name         = paste0("fold", k),
-      bulk         = as.matrix(readRDS(here(cfg$out_dir, sprintf("fold%d_bulk.rds", k)))),
+      bulk         = update_row_symbols(as.matrix(readRDS(here(cfg$out_dir, sprintf("fold%d_bulk.rds", k))))),
       ref_patients = folds$patient[folds$fold != k],
       seed         = cfg$seed + k))
   } else if (mode == "metabric") {
@@ -117,6 +146,17 @@ check_bulk <- function(bulk, name) {
     warning(name, ": maximum value is ", round(max(bulk), 1),
             " - this looks like log scale. Deconvolution needs LINEAR values.", call. = FALSE)
   invisible(TRUE)
+}
+
+# ---- Stack per-job fractions -------------------------------------------------
+# Each job's columns are its own reference types, which differ between folds, so
+# pad every job to all cell types (0) before stacking (rbind would fail or misalign).
+stack_fractions <- function(frac_list, cell_types) {
+  do.call(rbind, lapply(frac_list, function(f) {
+    out <- matrix(0, nrow(f), length(cell_types), dimnames = list(rownames(f), cell_types))
+    out[, colnames(f)] <- f
+    out
+  }))
 }
 
 # ---- Save fractions in the agreed format -------------------------------------

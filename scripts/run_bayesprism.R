@@ -14,7 +14,7 @@
 #   - reference = raw counts of the selected reference cells (cells x genes)
 #   - cell type = cell state = label; key = cfg$bp_key (NULL: no malignant key)
 #   - genes: scRNA symbols updated with utils_symbols.R (merged symbols summed),
-#     restricted to genes in the bulk and ref/genes_common.txt, then
+#     restricted to genes in the bulk and resources/genes_common.txt, then
 #     cleanup.genes(cfg$bp_gene_groups, exp.cells = cfg$bp_exp_cells) and, if
 #     cfg$bp_protein_coding, select.gene.type("protein_coding")
 #   - Gibbs seed = job seed (cfg$seed + k), so reruns are identical
@@ -22,7 +22,13 @@
 # BEFORE RUNNING
 #   - R 4.5.3 container + BayesPrism (slurm/00_r_container.sbatch).
 #   - Pseudo-bulk mode: scripts/simulate_pseudobulk.R has been run.
-#   - METABRIC mode: ref/metabric_linear.rds and ref/genes_common.txt exist.
+#   - METABRIC mode: ref/metabric_linear.rds and resources/genes_common.txt exist.
+#
+# ANALYSIS ARMS (cfg$arm, config.R; ARM environment variable)
+#   The reference includes only types with >= cfg$ref_min_patients patients (each
+#   >= min_donor_cells cells; deconv_utils.R): 2 in "comparison" (default), 1 in
+#   "reproduction". Excluded types are written as 0 and listed in the log.
+#   Fractions go to cfg$results_dir = results/<arm>/fractions/ (dev: ref/results_dev/<arm>/).
 #
 # HOW TO RUN (repo root; heavy -> sbatch)
 #   sbatch slurm/04_bayesprism.sbatch pseudobulk          # dev mode (default)
@@ -67,6 +73,7 @@ stopifnot(!anyDuplicated(names(labs)))
 log_lines <- c(sprintf("BayesPrism %s | mode: %s | %s | %s | %d cores",
                        packageVersion("BayesPrism"), mode,
                        if (cfg$dev_mode) "DEV MODE" else "FULL RUN", format(Sys.time()), n_cores),
+               cfg$arm_line,
                sprintf("Settings: ref_max_cells=%d, gene groups removed=%s, exp.cells=%d, protein_coding=%s, key=%s",
                        cfg$ref_max_cells, paste(cfg$bp_gene_groups, collapse = "/"), cfg$bp_exp_cells,
                        cfg$bp_protein_coding, if (is.null(cfg$bp_key)) "none" else cfg$bp_key))
@@ -116,7 +123,8 @@ for (job in jobs) {
             job$name, length(ref_idx), length(job$ref_patients), length(unique(lab)), ncol(bulk)),
     sprintf("  genes: %d shared with bulk/genes_common -> %d after cleanup.genes -> %d used%s",
             n_start, n_clean, length(genes), if (cfg$bp_protein_coding) " (protein-coding)" else ""),
-    sprintf("  types missing from reference (written as 0): %s",
+    sprintf("  types excluded from reference (< %d patients with >= %d cells; written as 0): %s",
+            cfg$ref_min_patients, cfg$min_donor_cells,
             if (length(missing)) paste(missing, collapse = "; ") else "none"),
     sprintf("  run time: %.1f min", as.numeric(difftime(Sys.time(), t0, units = "mins"))))
   cat(sprintf("%s done: %d samples, %.1f min\n", job$name, ncol(bulk),
