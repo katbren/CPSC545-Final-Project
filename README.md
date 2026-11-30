@@ -28,6 +28,10 @@ would not reproduce `resources/genes_common.txt`.
 
 ### METABRIC prep (Steven)
 
+Download (public, no account or token): `bash scripts/download_metabric.sh` fetches
+https://datahub.assets.cbioportal.org/brca_metabric.tar.gz (the old `cbioportal-datahub.s3.amazonaws.com`
+link returns 403), extracts the three needed files and checks their md5sums against our copy.
+
 Raw METABRIC files (cBioPortal `brca_metabric`) go in `data/raw/metabric` (may be a link to your own
 scratch space; override with `METABRIC_DIR`). Then, from the repo root: `sbatch slurm/01_prep_metabric.sbatch`.
 

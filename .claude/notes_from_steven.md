@@ -14,6 +14,13 @@ On Steven's side some of these are git-ignored links into Steven's scratch space
 | `ref/genes_common.txt` | 18,094 genes, METABRIC ∩ scRNA after symbol update (committed) | same, with `SCRNA_GENES` |
 | `resources/metabric_samples.txt`, `resources/metabric_clinical.tsv` (tracked) | sample list used by every method; OS/DSS | same |
 
+**To get `ref/metabric_*.rds` (300 MB, not in git):** `bash scripts/download_metabric.sh` (public cBioPortal
+download, no token; checks md5sums against Steven's copy), then `Rscript scripts/01_prep_metabric.R` in the
+`decon` env (HGNChelper 0.8.16). The sample list and clinical table are tracked in `resources/`.
+Today's cBioPortal file has the same values as Steven's but 14 older gene symbols; none of the
+affected genes are in `genes_common.txt`, so all deconvolution inputs match (details in the script).
+Your `.rds` md5 will therefore differ from Steven's; that is expected. Do not regenerate `genes_common.txt`.
+
 METABRIC: 1,980 tumours with expression + OS (Wu used 1,985). Symbols updated with
 `scripts/utils_symbols.R` (HGNChelper, built-in map); 408 duplicate probes collapsed by mean in log2.
 
