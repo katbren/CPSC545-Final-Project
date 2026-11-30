@@ -49,7 +49,7 @@ if (startsWith(run, "wu_")) {
 } else stop("unknown run: ", run)
 
 if (run %in% c("wu_fine", "wu_major", "cmp_metabric")) {   # METABRIC runs
-  samples <- readLines(here("data", "metabric_samples.txt"))
+  samples <- readLines(here("resources", "metabric_samples.txt"))
   stopifnot(setequal(rownames(F), samples))
   F <- F[samples, , drop = FALSE]
 }

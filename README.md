@@ -31,8 +31,8 @@ would not reproduce `resources/genes_common.txt`.
 Raw METABRIC files (cBioPortal `brca_metabric`) go in `data/raw/metabric` (may be a link to your own
 scratch space; override with `METABRIC_DIR`). Then, from the repo root: `sbatch slurm/01_prep_metabric.sbatch`.
 
-Outputs: `ref/metabric_linear.rds` and `ref/metabric_log2.rds` (genes x samples), `data/metabric_samples.txt`,
-`data/metabric_clinical.tsv`, `data/metabric_mixture_linear[_common].txt` (CIBERSORTx), and, when the scRNA
+Outputs: `ref/metabric_linear.rds` and `ref/metabric_log2.rds` (genes x samples), `resources/metabric_samples.txt`,
+`resources/metabric_clinical.tsv`, `data/metabric_mixture_linear[_common].txt` (CIBERSORTx), and, when the scRNA
 gene list is given (`SCRNA_GENES=...`), `resources/genes_common.txt` (tracked in git).
 
 **Gene symbols:** both datasets go through `update_symbols()` in `scripts/utils_symbols.R` (HGNChelper,

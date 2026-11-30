@@ -12,7 +12,7 @@ On Steven's side some of these are git-ignored links into Steven's scratch space
 | `ref/metabric_linear.rds` | genes x samples, linear (2^x), 20,184 x 1,980 = `cfg$metabric_file`, passes `check_bulk()` | `scripts/01_prep_metabric.R` |
 | `ref/metabric_log2.rds` | same, log2 as distributed | same |
 | `ref/genes_common.txt` | 18,094 genes, METABRIC ∩ scRNA after symbol update (committed) | same, with `SCRNA_GENES` |
-| `data/metabric_samples.txt`, `data/metabric_clinical.tsv` | sample list used by every method; OS/DSS | same |
+| `resources/metabric_samples.txt`, `resources/metabric_clinical.tsv` (tracked) | sample list used by every method; OS/DSS | same |
 
 METABRIC: 1,980 tumours with expression + OS (Wu used 1,985). Symbols updated with
 `scripts/utils_symbols.R` (HGNChelper, built-in map); 408 duplicate probes collapsed by mean in log2.

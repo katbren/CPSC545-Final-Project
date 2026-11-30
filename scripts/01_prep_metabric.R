@@ -8,11 +8,11 @@
 #   data_clinical_sample.txt            first 4 lines are '#' comments
 #
 # Output (relative to repo root):
-#   data/metabric_samples.txt           sample IDs used by EVERY method
+#   resources/metabric_samples.txt      sample IDs used by EVERY method
 #   data/metabric_mixture_linear.txt    GeneSymbol + samples, linear (2^x), for CIBERSORTx
 #   ref/metabric_linear.rds             genes x samples matrix, linear (2^x)  [cfg$metabric_file]
 #   ref/metabric_log2.rds               genes x samples matrix, log2 as distributed
-#   data/metabric_clinical.tsv          merged clinical table + OS_event / DSS_event
+#   resources/metabric_clinical.tsv     merged clinical table + OS_event / DSS_event
 #   data/metabric_gene_symbol_map.tsv   original -> updated HGNC symbols
 #   resources/genes_common.txt          METABRIC ∩ scRNA genes (only if the scRNA
 #                                       gene list exists, see SCRNA_GENES below;
@@ -130,8 +130,8 @@ msg("[samples] COHORT breakdown: %s",
     paste(names(table(clin_out$COHORT, useNA = "ifany")),
           table(clin_out$COHORT, useNA = "ifany"), sep = "=", collapse = " "))
 
-writeLines(samples, "data/metabric_samples.txt")
-fwrite(clin_out, "data/metabric_clinical.tsv", sep = "\t", na = "NA")
+writeLines(samples, "resources/metabric_samples.txt")
+fwrite(clin_out, "resources/metabric_clinical.tsv", sep = "\t", na = "NA")
 # genes x samples numeric matrices, all genes (methods subset to genes_common).
 # File names match cfg$metabric_file in scripts/config.R.
 saveRDS(linX,  "ref/metabric_linear.rds")
