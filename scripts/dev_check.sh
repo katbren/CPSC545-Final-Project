@@ -18,7 +18,7 @@
 #   dev_<arm>_status       RUNNING, then DONE or FAILED at <step>
 #   Results themselves: ref/pseudobulk_<arm>_dev/ and ref/results_dev/<arm>/
 # =============================================================================
-set -euo pipefail
+set -Eeuo pipefail   # -E: the ERR trap also fires inside run(), so the status file says FAILED
 export DEV_MODE=TRUE ARM=${ARM:-comparison}
 cd "$(dirname "$0")/.."
 mkdir -p logs
