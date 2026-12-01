@@ -27,7 +27,14 @@ Wu et al. 2021 (Nat Genet) deconvolved METABRIC bulk tumours with CIBERSORTx, us
 1. `scripts/download_scRNA.sh` : downloads GEO GSE176078 counts into `data/raw/wu2021/`, verifies checksum.
 2. `scripts/build_scRNA_ref.R` : loads counts + metadata, checks them, saves `ref/wu_sc_raw.rds`.
 3. `scripts/simulate_pseudobulk.R` : patient folds + pseudo-bulk mixtures with true fractions (`ref/pseudobulk_<arm>[_dev]/`).
-4. (next) NNLS and MuSiC on pseudo-bulk and METABRIC; scoring; method agreement.
+4. Deconvolution, each `pseudobulk` and `metabric`: `scripts/run_nnls.R`, `scripts/run_music.R` (Brennan);
+   CIBERSORTx (`02*`/`03_cibersortx_collect.R`) and `scripts/run_bayesprism.R` (Steven). Each writes
+   `<dataset>_<method>.csv` to `results/<arm>/fractions/` with `write_fractions()`.
+5. `scripts/score_pseudobulk.R [arm]` : accuracy per method on pseudo-bulk -> `results/<arm>/scores/`.
+6. `scripts/metabric_agreement.R [arm]` : method agreement on METABRIC -> `results/<arm>/agreement/`.
+   Run after step 5 (its link plot reads `scores/pseudobulk_per_type.csv`).
+   Steps 5-6 score whichever of `cfg$methods` have files (exact names `pseudobulk_<method>.csv` /
+   `metabric_<method>.csv`), log the rest as skipped, and should be re-run whenever a method's results change.
 
 ## Key rules
 - Pseudo-bulk for fold k must be deconvolved with a reference built ONLY from the other folds' patients.
@@ -52,7 +59,16 @@ Wu et al. 2021 (Nat Genet) deconvolved METABRIC bulk tumours with CIBERSORTx, us
    >= `ref_min_patients` reference patients each have >= `min_donor_cells` cells; excluded types are
    written as 0 and logged. Outputs: `ref/pseudobulk_<arm>[_dev]/`, `results/<arm>/fractions/`
    (dev: `ref/results_dev/<arm>/`).
+7. Scoring (`config.R`, `score_*` / `agree_*`): a type is testable on pseudo-bulk if present in
+   >= `score_min_present = 20` mixtures; "reliable" at r >= 0.388 (paper: p < 0.05 at n = 26, computed in
+   code) and r >= `score_r_strict = 0.5`. On METABRIC a method pair counts for a type only if both methods
+   vary and are non-zero in >= `agree_min_nonzero = 20` tumours (else `sparse_*`/`constant_*`, r still
+   reported but not used in medians or the link plot); without it, near-all-zero columns gave r = 1 or 0
+   from one or two tumours.
 - Still open: reference subsampling (`ref_max_cells` per patient per type, vs Wu's random 15% per type).
+- Still open: in the reproduction arm, Wu-style CIBERSORTx writes `metabric_cibersortx_wu.csv`, which the
+  scoring scripts do not pick up as `cibersortx` (logged as ignored). Decide whether to map it before
+  running that arm.
 
 ## When asked "what does this script do?"
 Read the header comment block at the top of the script first; it states purpose, inputs, how to run, and outputs.

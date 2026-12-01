@@ -71,3 +71,27 @@ sbatch --export=ALL,DEV_MODE=FALSE slurm/04_bayesprism.sbatch metabric
 
 Outputs in `<results_dir>`: `<dataset>_bayesprism.csv` (final theta), `_initial.csv`, `_log.txt`.
 `slurm/01b_sc_ref_pseudobulk.sbatch` builds `ref/wu_sc_raw.rds` and the dev + full pseudo-bulk on Steven's HPC.
+
+### Scoring and method agreement (both)
+
+Once a method's fractions are in `results/<arm>/fractions/`, re-run (repo root; light, seconds; on Fir use
+`scripts/rscript.sh` in place of `Rscript`):
+
+```
+DEV_MODE=FALSE Rscript scripts/score_pseudobulk.R     # pseudo-bulk accuracy -> results/<arm>/scores/
+DEV_MODE=FALSE Rscript scripts/metabric_agreement.R   # METABRIC agreement   -> results/<arm>/agreement/
+```
+
+Run them in that order (the agreement link plot uses the scores). Optional argument `comparison` or
+`reproduction` overrides `ARM`.
+
+- Only these exact names are scored: `pseudobulk_<method>.csv` and `metabric_<method>.csv`, method one of
+  `nnls`, `music`, `music_allgene`, `cibersortx`, `bayesprism` (`cfg$methods`). Write them with
+  `write_fractions()` (all 46 cell types as columns, rows sum to 1, pseudo-bulk sample IDs as in the truth files).
+- Missing methods are skipped and listed in the logs (`score_pseudobulk_log.txt`, `metabric_agreement_log.txt`);
+  other files such as `*_bayesprism_initial.csv` or `metabric_cibersortx_wu.csv` are logged as ignored.
+- BayesPrism is scored against UMI fractions, every other method against cell fractions (`cfg$primary_truth`).
+- With CIBERSORTx present, the link plot compares each method with CIBERSORTx; without it, with the mean of the
+  other methods (the plot title says which).
+- The scripts stop with a clear message on a column that is not an agreed cell type, pseudo-bulk sample IDs that
+  differ from the truth, or NA/negative values.

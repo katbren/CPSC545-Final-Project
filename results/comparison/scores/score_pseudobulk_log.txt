@@ -1,0 +1,31 @@
+score_pseudobulk.R | 2026-11-30 22:04:01
+Arm: comparison | ref_min_patients = 2 | FULL RUN
+Truth: ref/pseudobulk_comparison | estimates: results/comparison/fractions | outputs: results/comparison/scores
+Thresholds: paper r >= 0.388 (p < 0.05 at n = 26), strict r >= 0.50; testable if present in >= 20 mixtures
+
+Truth: 500 mixtures from 5 folds (100/100/100/100/100), 46 cell types; never present in any mixture (3): Myeloid_c5_Macrophage_3_SIGLEC1; Myeloid_c7_Monocyte_3_FCGR3A; T_cells_c5_CD8+_GZMK
+Self-test passed (cell truth vs itself): 43 ok types all r = 1, RMSE = 0, bias = 0; 3 untestable
+Self-test passed (umi truth vs itself): 43 ok types all r = 1, RMSE = 0, bias = 0; 3 untestable
+
+Methods found   (3): nnls, music, music_allgene
+Methods skipped (2, no pseudobulk_<method>.csv in results/comparison/fractions): cibersortx, bayesprism
+Primary truth: nnls = cell, music = cell, music_allgene = cell
+
+Shared type set: 43 types with status ok for all 3 method(s).
+
+Summary (primary truth; paper: 32 reliable types, median r 0.64):
+        method truth_type type_set n_types_testable n_est_constant n_reliable_paper n_reliable_strict median_r_per_type median_r_per_sample overall_RMSE est_mass_absent_types
+          nnls       cell      own               43              0               10                 4             0.257               0.213        0.078                 0.011
+          nnls       cell   shared               43              0               10                 4             0.257               0.213        0.078                 0.011
+         music       cell      own               43              0               30                22             0.545               0.513        0.053                 0.009
+         music       cell   shared               43              0               30                22             0.545               0.513        0.053                 0.009
+ music_allgene       cell      own               43              0               13                 9             0.290               0.281        0.070                 0.023
+ music_allgene       cell   shared               43              0               13                 9             0.290               0.281        0.070                 0.023
+
+Sensitivity check, cell- vs UMI-fraction truth (own testable types):
+        method primary median_r_cell median_r_umi n_reliable_paper_cell n_reliable_paper_umi
+          nnls    cell         0.257        0.272                    10                   14
+         music    cell         0.545        0.552                    30                   34
+ music_allgene    cell         0.290        0.361                    13                   19
+
+Done. Outputs in results/comparison/scores

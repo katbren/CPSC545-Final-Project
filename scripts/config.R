@@ -89,6 +89,26 @@ cfg <- list(
   bp_outlier_cut     = 0.01,   # new.prism defaults: drop genes taking > outlier_cut of the reads
   bp_outlier_frac    = 0.1,    #   in > outlier_frac of bulk samples
 
+  # ---- Scoring (scripts/score_pseudobulk.R) and agreement (scripts/metabric_agreement.R) ----
+  # Methods looked for, as <dataset>_<method>.csv in results_dir; missing ones are skipped (logged).
+  methods            = c("nnls", "music", "music_allgene", "cibersortx", "bayesprism"),
+  # truth used for each method's PRIMARY score; anything not listed uses "cell"
+  primary_truth      = c(bayesprism = "umi"),
+  # Threshold 1 (paper-equivalent): the r needed for p < 0.05 (two-sided) at n = 26 tumours.
+  # Computed in code (score_utils.R::r_critical), ~0.388.
+  score_paper_n      = 26,
+  # Threshold 2 (ours): effect-size bar for 500 non-independent mixtures
+  score_r_strict     = 0.5,
+  # a type is testable only if it is present (true fraction > 0) in at least this many mixtures
+  score_min_present  = 20,
+  # paper reference values, printed next to our results (Wu et al. 2021, Extended Data Fig. 10a)
+  paper_n_reliable   = 32,
+  paper_median_r     = 0.64,
+  # METABRIC agreement: a method's correlations on a type count only if it gives that type a
+  # non-zero fraction in >= this many tumours (else status "sparse_<method>"; r still reported).
+  # Without it, near-all-zero columns give r = 1 or 0 from one or two tumours.
+  agree_min_nonzero  = 20,
+
   # ---- METABRIC input (processed by Steven: genes x samples, linear scale, no NAs) ----
   metabric_file = "ref/metabric_linear.rds",
 
@@ -120,6 +140,12 @@ if (cfg$dev_mode) {
   cfg$out_dir            <- paste0(cfg$out_dir, "_dev")
   cfg$results_dir        <- file.path("ref/results_dev", cfg$arm)
 }
+
+# Scoring outputs: results/<arm>/{scores,agreement}/ (dev: ref/results_dev/<arm>/{scores,agreement}/)
+arm_root <- if (cfg$dev_mode) cfg$results_dir else dirname(cfg$results_dir)
+cfg$scores_dir    <- file.path(arm_root, "scores")
+cfg$agreement_dir <- file.path(arm_root, "agreement")
+rm(arm_root)
 
 # One line naming the run; printed first by every script and copied into each report and log.
 cfg$arm_line <- sprintf("Arm: %s | ref_min_patients = %d | %s", cfg$arm, cfg$ref_min_patients,
