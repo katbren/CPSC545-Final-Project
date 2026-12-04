@@ -1,0 +1,56 @@
+MuSiC 1.0.0 | mode: metabric | FULL RUN | 2026-12-03 13:06:51
+Arm: reproduction | ref_min_patients = 1 | FULL RUN
+Settings: music_min_patients=2, min_donor_cells=5, ref_max_cells=200
+
+[metabric] reference: 15011 cells from 26 patients | genes shared with bulk: 18094 | types used: 41
+  types excluded by shared rule (< 1 patients with >= 5 cells; written as 0): none
+  types excluded additionally by music_min_patients = 2 (written as 0): Myeloid_c0_DC_LAMP3; Myeloid_c3_cDC1_CLEC9A; Myeloid_c5_Macrophage_3_SIGLEC1; Myeloid_c7_Monocyte_3_FCGR3A; T_cells_c5_CD8+_GZMK
+  reference sampling: 0.15 of each type's cells pooled across 26 patients, seed 123 -> 15011 of 100064 cells
+  (patients_min_cells = patients with >= 5 sampled cells; MuSiC needs >= 2)
+     cell_type                       cells_before cells_after patients_before patients_after patients_min_cells note                          
+     B cells Memory                  2581          387        20              20             18                                               
+     B cells Naive                    625           94         9               4              3                                               
+     CAFs MSC iCAF-like s1           2309          346        26              21             12                                               
+     CAFs MSC iCAF-like s2            844          127        26              21              9                                               
+     CAFs myCAF like s4               602           90        26              17              7                                               
+     CAFs myCAF like s5              2265          340        26              24             15                                               
+     CAFs Transitioning s3            553           83        24              17              6                                               
+     Cancer Basal SC                 4312          647        16              12             10                                               
+     Cancer Her2 SC                  3708          556        15              10              7                                               
+     Cancer LumA SC                  7742         1161        13              11              8                                               
+     Cancer LumB SC                  3368          505        18              13              9                                               
+     Cycling                         7400         1110        26              23             23                                               
+     Endothelial ACKR1               4611          692        26              24             20                                               
+     Endothelial CXCL12              1644          247        26              24             17                                               
+     Endothelial Lymphatic LYVE1      203           30        21              12              2                                               
+     Endothelial RGS5                1147          172        26              24             14                                               
+     Luminal Progenitors             1992          299        13              12              6                                               
+     Mature Luminal                  1265          190        12              10              5                                               
+     Myeloid_c0_DC_LAMP3              131           20        23              13              0                 below MuSiC minimum           
+     Myeloid_c1_LAM1_FABP5           2122          318        26              25             19                                               
+     Myeloid_c10_Macrophage_1_EGR1   2150          322        25              22             14                                               
+     Myeloid_c11_cDC2_CD1C            337           51        24              19              4                                               
+     Myeloid_c12_Monocyte_1_IL1B     1339          201        26              22             15                                               
+     Myeloid_c2_LAM2_APOE            1126          169        26              18             10                                               
+     Myeloid_c3_cDC1_CLEC9A           156           23        24               8              1                 below MuSiC minimum           
+     Myeloid_c4_DCs_pDC_IRF7          331           50        24              15              3                                               
+     Myeloid_c5_Macrophage_3_SIGLEC1   26            4         1               1              0                 <10 cells; below MuSiC minimum
+     Myeloid_c7_Monocyte_3_FCGR3A      54            8        18               7              0                 <10 cells; below MuSiC minimum
+     Myeloid_c8_Monocyte_2_S100A9     935          140        25              20              8                                               
+     Myeloid_c9_Macrophage_2_CXCL10   505           76        25              20              5                                               
+     Myoepithelial                   1098          165        11               8              5                                               
+     Plasmablasts                    3524          529        14              14             13                                               
+     PVL Differentiated s3           3487          523        26              25             17                                               
+     PVL Immature s1                 1169          175        26              24             10                                               
+     PVL_Immature s2                  717          108        25              21              9                                               
+     T_cells_c0_CD4+_CCR7            4952          743        25              24             18                                               
+     T_cells_c1_CD4+_IL7R            7786         1168        26              26             24                                               
+     T_cells_c10_NKT_cells_FCGR3A    1122          168        26              23             15                                               
+     T_cells_c2_CD4+_T-regs_FOXP3    4246          637        26              24             18                                               
+     T_cells_c3_CD4+_Tfh_CXCL13      2247          337        26              22             16                                               
+     T_cells_c4_CD8+_ZFP36           5063          759        26              24             22                                               
+     T_cells_c5_CD8+_GZMK             284           43         6               2              1                 below MuSiC minimum           
+     T_cells_c6_IFIT1                1017          153        25              22              8                                               
+     T_cells_c7_CD8+_IFNG            3168          475        26              25             20                                               
+     T_cells_c8_CD8+_LAG3            1955          293        24              20              9                                               
+     T_cells_c9_NK_cells_AREG        1846          277        26              23             15                                               

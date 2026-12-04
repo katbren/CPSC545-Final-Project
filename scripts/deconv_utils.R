@@ -15,7 +15,8 @@
 #   load_sc()                 load single-cell data, apply label decisions from config.R
 #   reference_types()         cell types allowed in a reference (shared ref_min_patients rule)
 #   select_reference_cells()  pick reference cells for a set of patients (allowed types only,
-#                             capped, fixed seed)
+#                             capped per patient or paper-style 15% per type, fixed seed)
+#   reference_sampling_log()  per-type table of the 15% sampling, for the job logs
 #   load_common_genes()       read the shared scRNA-METABRIC gene list
 #   make_jobs()               list what to deconvolve: each pseudo-bulk fold, or METABRIC
 #   check_bulk()              sanity checks on a bulk matrix before deconvolving it
@@ -81,19 +82,65 @@ reference_types <- function(meta, patients, cfg) {
 }
 
 # ---- Pick the reference cells for a given set of patients -------------------
-# Only types passing reference_types(); at most cfg$ref_max_cells cells per patient
-# per type, chosen at random with a fixed seed. Same patients + same seed -> same
-# cells, whichever method calls it.
+# Only types passing reference_types(), then sampled at random with a fixed seed
+# according to cfg$ref_sampling:
+#   "cap"      at most cfg$ref_max_cells cells per patient per type.
+#   "fraction" Wu et al.'s group_by(celltype) %>% sample_frac(ref_fraction): for each type
+#              (C-locale order, as dplyr >= 1.1 sorts groups), sample.int(n, round(n * fraction))
+#              of the type's cells pooled across `patients`.
+# Same patients + same seed -> same cells, whichever method calls it.
 # Returns column indices into the counts matrix.
 select_reference_cells <- function(meta, patients, cfg, seed) {
   set.seed(seed)
   idx    <- which(meta$patient %in% patients &
                   meta$label %in% reference_types(meta, patients, cfg))
+  if (cfg$ref_sampling == "fraction") {
+    by_type <- split(idx, meta$label[idx])
+    by_type <- by_type[sort(names(by_type), method = "radix")]
+    picked  <- lapply(by_type, function(g) g[sample.int(length(g), round(length(g) * cfg$ref_fraction))])
+    return(sort(unlist(picked, use.names = FALSE)))
+  }
+  if (cfg$ref_sampling != "cap") stop('cfg$ref_sampling must be "cap" or "fraction"')
   groups <- split(idx, paste(meta$patient[idx], meta$label[idx], sep = "||"))
   picked <- lapply(groups, function(g) {
     if (length(g) <= cfg$ref_max_cells) g else g[sample.int(length(g), cfg$ref_max_cells)]
   })
   sort(unlist(picked, use.names = FALSE))
+}
+
+# ---- Log how the "fraction" reference was sampled ----------------------------
+# Returns log lines (character(0) under "cap", so comparison-arm logs are unchanged):
+# per type, cells and patients before and after sampling, and how many patients still
+# have >= min_donor_cells sampled cells (what run_music.R's music_min_patients checks).
+# Warns, without stopping, for types with < 10 sampled cells or below MuSiC's minimum.
+reference_sampling_log <- function(meta, patients, ref_idx, cfg, seed, job_name) {
+  if (cfg$ref_sampling != "fraction") return(character(0))
+  types  <- reference_types(meta, patients, cfg)
+  before <- meta[meta$patient %in% patients & meta$label %in% types, c("label", "patient")]
+  after  <- meta[ref_idx, c("label", "patient")]
+  n_after_pt <- table(factor(after$label, levels = types), after$patient)
+  tab <- data.frame(
+    cell_type          = types,
+    cells_before       = as.vector(table(factor(before$label, levels = types))),
+    cells_after        = as.vector(table(factor(after$label,  levels = types))),
+    patients_before    = as.vector(rowSums(table(factor(before$label, levels = types), before$patient) > 0)),
+    patients_after     = as.vector(rowSums(n_after_pt > 0)),
+    patients_min_cells = as.vector(rowSums(n_after_pt >= cfg$min_donor_cells)))
+  few   <- tab$cell_type[tab$cells_after < 10]
+  music <- tab$cell_type[tab$patients_min_cells < cfg$music_min_patients]
+  tab$note <- ifelse(tab$cell_type %in% few & tab$cell_type %in% music, "<10 cells; below MuSiC minimum",
+              ifelse(tab$cell_type %in% few, "<10 cells", ifelse(tab$cell_type %in% music, "below MuSiC minimum", "")))
+  old <- options(width = 200); on.exit(options(old))   # keep the table on one line per type
+  if (length(few))
+    warning(job_name, ": < 10 sampled reference cells: ", paste(few, collapse = "; "), call. = FALSE)
+  if (length(music))
+    warning(job_name, ": < ", cfg$music_min_patients, " patients with >= ", cfg$min_donor_cells,
+            " sampled cells (MuSiC will drop): ", paste(music, collapse = "; "), call. = FALSE)
+  c(sprintf("  reference sampling: %g of each type's cells pooled across %d patients, seed %d -> %d of %d cells",
+            cfg$ref_fraction, length(patients), seed, sum(tab$cells_after), sum(tab$cells_before)),
+    sprintf("  (patients_min_cells = patients with >= %d sampled cells; MuSiC needs >= %d)",
+            cfg$min_donor_cells, cfg$music_min_patients),
+    paste0("    ", capture.output(print(tab, row.names = FALSE, right = FALSE))))
 }
 
 # ---- Shared gene list --------------------------------------------------------
@@ -113,9 +160,12 @@ load_common_genes <- function(cfg, required = FALSE) {
 #                      patients (never the fold's own test patients).
 # mode = "metabric"  : one job, reference from all patients.
 # Each job: list(name, bulk = genes x samples matrix, ref_patients, seed)
+# Reference seed: cfg$seed (+ k for fold k) under "cap"; cfg$ref_seed (+ k) under
+# "fraction", so METABRIC uses exactly the paper's seed.
 # Pseudo-bulk is built from the original scRNA symbols, so its rows are updated
 # here exactly as load_sc() updates the reference (METABRIC is already updated).
 make_jobs <- function(mode, cfg, all_patients) {
+  seed0 <- if (cfg$ref_sampling == "fraction") cfg$ref_seed else cfg$seed
   if (mode == "pseudobulk") {
     f <- here(cfg$out_dir, "patient_folds.csv")
     if (!file.exists(f)) stop("Run scripts/simulate_pseudobulk.R first (", f, " not found)")
@@ -124,12 +174,12 @@ make_jobs <- function(mode, cfg, all_patients) {
       name         = paste0("fold", k),
       bulk         = update_row_symbols(as.matrix(readRDS(here(cfg$out_dir, sprintf("fold%d_bulk.rds", k))))),
       ref_patients = folds$patient[folds$fold != k],
-      seed         = cfg$seed + k))
+      seed         = seed0 + k))
   } else if (mode == "metabric") {
     f <- here(cfg$metabric_file)
     if (!file.exists(f)) stop("METABRIC matrix not found: ", cfg$metabric_file)
     list(list(name = "metabric", bulk = as.matrix(readRDS(f)),
-              ref_patients = all_patients, seed = cfg$seed))
+              ref_patients = all_patients, seed = seed0))
   } else {
     stop("mode must be 'pseudobulk' or 'metabric', not '", mode, "'")
   }

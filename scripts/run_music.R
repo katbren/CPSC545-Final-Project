@@ -73,6 +73,7 @@ for (job in jobs) {
 
   # 1. Reference cells and genes for this job (same cells as every other method)
   ref_idx <- select_reference_cells(sc$meta, job$ref_patients, cfg, job$seed)
+  samp_log <- reference_sampling_log(sc$meta, job$ref_patients, ref_idx, cfg, job$seed, job$name)
   lab     <- sc$meta$label[ref_idx]
   pat     <- sc$meta$patient[ref_idx]
   genes   <- intersect(rownames(sc$counts), rownames(job$bulk))
@@ -109,7 +110,8 @@ for (job in jobs) {
     sprintf("  types excluded additionally by music_min_patients = %d (written as 0): %s%s",
             cfg$music_min_patients,
             if (length(music_excl)) paste(music_excl, collapse = "; ") else "none",
-            if (length(music_excl) && cfg$arm == "comparison") "  [WARNING: unexpected in comparison arm]" else ""))
+            if (length(music_excl) && cfg$arm == "comparison") "  [WARNING: unexpected in comparison arm]" else ""),
+    samp_log)
   cat(sprintf("%s done: %d samples\n", job$name, ncol(job$bulk)))
 }
 

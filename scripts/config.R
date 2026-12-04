@@ -18,7 +18,8 @@
 #       "comparison"   method comparison. ref_min_patients = 2, so all methods share an
 #                      identical set of cell types (45 on METABRIC: the SIGLEC1 macrophages
 #                      come from one patient and are excluded).
-#       "reproduction" CIBERSORTx reproduction of Wu et al. ref_min_patients = 1, all 46 types.
+#       "reproduction" CIBERSORTx reproduction of Wu et al. ref_min_patients = 1, all 46 types;
+#                      reference cells sampled as in the paper (ref_sampling = "fraction", 15%).
 #     Shared rule for EVERY reference (all methods, both datasets, deconv_utils.R): a cell type
 #     is included only if >= ref_min_patients of the reference patients each have
 #     >= min_donor_cells cells of it. Excluded types are written as 0 and logged.
@@ -29,8 +30,9 @@
 #   - drop_types: none (rare types are handled by ref_min_patients and Option B)
 #   - n_folds = 5, seed = 2026, min_donor_cells = 5; two arms (see above)
 # OPEN DECISIONS (agree as a team before the full run)
-#   4. ref_max_cells : cells per patient per type in the reference (shared by ALL methods,
-#      including Steven's CIBERSORTx and BayesPrism exports)
+#   4. ref_max_cells : cells per patient per type in the comparison-arm reference (shared by
+#      ALL methods, including Steven's CIBERSORTx and BayesPrism exports). The reproduction
+#      arm uses the paper's 15% per type instead (ref_fraction, ref_seed).
 #   5. NNLS marker settings (nnls_*), fixed BEFORE looking at accuracy results
 # =============================================================================
 
@@ -63,10 +65,17 @@ cfg <- list(
   seed               = 2026,  # fixed random seed -> identical results on every run
 
   # ---- Reference built for each deconvolution run (shared by ALL methods) ----
-  # The reference is a random subset of cells: at most ref_max_cells per patient per type.
-  # This keeps memory manageable, and because the selection uses a fixed seed, every
-  # method (NNLS, MuSiC, CIBERSORTx, BayesPrism) gets exactly the same reference cells.
+  # The reference is a random subset of cells, chosen by cfg$ref_sampling (set per arm below):
+  #   "cap"      (comparison)   at most ref_max_cells cells per patient per type.
+  #   "fraction" (reproduction) Wu et al.'s rule: a random ref_fraction of each type's cells,
+  #              pooled across the reference patients (their code: set.seed(123);
+  #              group_by(celltype) %>% sample_frac(0.15)). Seed ref_seed + k for fold k,
+  #              ref_seed for METABRIC.
+  # Because the selection uses a fixed seed, every method (NNLS, MuSiC, CIBERSORTx,
+  # BayesPrism) gets exactly the same reference cells.
   ref_max_cells = 200,
+  ref_fraction  = 0.15,   # paper
+  ref_seed      = 123,    # paper
 
   # ---- NNLS (scripts/run_nnls.R) ----
   nnls_n_markers   = 50,     # marker genes kept per cell type
@@ -127,7 +136,8 @@ if (length(cfg$arm) != 1 || !cfg$arm %in% names(arm_min_patients))
   stop('cfg$arm must be "comparison" or "reproduction", not "', paste(cfg$arm, collapse = " "),
        '" (check the ARM environment variable)', call. = FALSE)
 cfg$ref_min_patients <- arm_min_patients[[cfg$arm]]
-cfg$out_dir     <- paste0("ref/pseudobulk_", cfg$arm)          # simulation outputs (git-ignored)
+cfg$ref_sampling     <- c(comparison = "cap", reproduction = "fraction")[[cfg$arm]]
+cfg$out_dir    <- paste0("ref/pseudobulk_", cfg$arm)          # simulation outputs (git-ignored)
 cfg$results_dir <- file.path("results", cfg$arm, "fractions")  # estimated fractions (small; committed)
 rm(arm_min_patients)
 
@@ -137,6 +147,7 @@ if (cfg$dev_mode) {
   cfg$n_samples_per_fold <- 5
   cfg$cells_per_sample   <- 500
   cfg$ref_max_cells      <- 10   # small reference so MuSiC fits in memory while testing
+                                 # ("cap" only; ref_fraction is the same in dev mode)
   cfg$out_dir            <- paste0(cfg$out_dir, "_dev")
   cfg$results_dir        <- file.path("ref/results_dev", cfg$arm)
 }

@@ -88,6 +88,7 @@ for (job in jobs) {
 
   # 1. Reference cells and genes for this job
   ref_idx <- select_reference_cells(sc$meta, job$ref_patients, cfg, job$seed)
+  samp_log <- reference_sampling_log(sc$meta, job$ref_patients, ref_idx, cfg, job$seed, job$name)
   lab     <- sc$meta$label[ref_idx]
   genes   <- intersect(rownames(sc$counts), rownames(job$bulk))
   if (!is.null(common)) genes <- intersect(genes, common)
@@ -138,7 +139,8 @@ for (job in jobs) {
     sprintf("  types with fewer than %d markers: %s", cfg$nnls_n_markers,
             if (length(few_mark)) paste(sprintf("%s (%d)", few_mark,
                 lengths(markers_by_type)[few_mark]), collapse = "; ") else "none"),
-    sprintf("  samples NNLS could not fit (all zero): %d", sum(tot == 0)))
+    sprintf("  samples NNLS could not fit (all zero): %d", sum(tot == 0)),
+    samp_log)
   cat(sprintf("%s done: %d samples\n", job$name, ncol(B)))
 }
 
