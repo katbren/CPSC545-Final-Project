@@ -1,15 +1,15 @@
 R version 4.5.3 (2026-03-11)
 Platform: x86_64-conda-linux-gnu
-Running under: Rocky Linux 9.6 (Blue Onyx)
+Running under: Ubuntu 24.04.5 LTS
 
 Matrix products: default
-BLAS/LAPACK: /projects/bkatsube_prj_scratch/packages_and_environ/miniforge3/envs/decon_v2/lib/libopenblasp-r0.3.34.so;  LAPACK version 3.12.0
+BLAS/LAPACK: /opt/env/lib/libopenblasp-r0.3.34.so;  LAPACK version 3.12.0
 
 locale:
- [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C               LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8     LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8    LC_PAPER=en_US.UTF-8      
- [8] LC_NAME=C                  LC_ADDRESS=C               LC_TELEPHONE=C             LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8        LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8    LC_PAPER=C.UTF-8       LC_NAME=C             
+ [9] LC_ADDRESS=C           LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
 
-time zone: America/Vancouver
+time zone: NA
 tzcode source: system (glibc)
 
 attached base packages:

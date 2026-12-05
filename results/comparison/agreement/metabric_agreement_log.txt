@@ -1,77 +1,88 @@
-metabric_agreement.R | 2026-11-30 22:04:36
+metabric_agreement.R | 2026-12-04 22:46:52
 Arm: comparison | ref_min_patients = 2 | FULL RUN
 Estimates: results/comparison/fractions | outputs: results/comparison/agreement
 
-Methods found   (3): nnls, music, music_allgene
-Methods skipped (2, no metabric_<method>.csv in results/comparison/fractions): cibersortx, bayesprism
+Methods found   (5): nnls, music, music_allgene, cibersortx, bayesprism
+Methods skipped (0, no metabric_<method>.csv in results/comparison/fractions): none
+Other metabric_*.csv files in that folder, not in cfg$methods (ignored): metabric_bayesprism_initial.csv
 Cell types: 46, from ref/pseudobulk_comparison/fold1_truth_cellfrac.csv
   nnls: 1980 tumours in file, 1980 kept, 0 dropped (not in every file)
   music: 1980 tumours in file, 1980 kept, 0 dropped (not in every file)
   music_allgene: 1980 tumours in file, 1980 kept, 0 dropped (not in every file)
+  cibersortx: 1980 tumours in file, 1980 kept, 0 dropped (not in every file)
+  bayesprism: 1980 tumours in file, 1980 kept, 0 dropped (not in every file)
   1980 of 1980 tumours in resources/metabric_samples.txt are kept
-Tumours used: 1980 | methods: nnls, music, music_allgene
+Tumours used: 1980 | methods: nnls, music, music_allgene, cibersortx, bayesprism
 
 Sparsity per method (mean share of exact zeros over types; types estimated 0 in every tumour):
-                   nnls  music music_allgene
-mean_frac_zero    0.829  0.799         0.879
-types_always_zero 9.000 11.000        18.000
+                   nnls  music music_allgene cibersortx bayesprism
+mean_frac_zero    0.829  0.799         0.879      0.247      0.022
+types_always_zero 9.000 11.000        18.000      1.000      1.000
 
 Cell types ranked from most to least discordant (median pairwise r across tumours, ok pairs only; a pair is ok if both methods vary and are non-zero in >= 20 tumours):
  rank                       cell_type n_pairs_ok n_pairs_sparse n_pairs_constant median_pair_r min_pair_r max_pair_r median_pair_rho mean_frac_all_methods     status
-    1            T_cells_c8_CD8+_LAG3          1              2                0         0.002      0.002      0.002           0.080                 0.002         ok
-    2                  Mature Luminal          3              0                0         0.016     -0.026      0.757           0.017                 0.017         ok
-    3                 PVL Immature s1          1              2                0         0.095      0.095      0.095           0.183                 0.021         ok
-    4                 Cancer Basal SC          1              2                0         0.111      0.111      0.111           0.081                 0.001         ok
-    5                Endothelial RGS5          1              2                0         0.170      0.170      0.170           0.153                 0.014         ok
-    6                         Cycling          3              0                0         0.174      0.114      0.685           0.151                 0.042         ok
-    7                 PVL_Immature s2          3              0                0         0.207      0.172      0.416           0.258                 0.009         ok
-    8   Myeloid_c10_Macrophage_1_EGR1          1              0                2         0.219      0.219      0.219           0.173                 0.000         ok
-    9     Endothelial Lymphatic LYVE1          3              0                0         0.324      0.307      0.499           0.155                 0.019         ok
-   10           Myeloid_c1_LAM1_FABP5          3              0                0         0.364      0.089      0.447           0.266                 0.007         ok
-   11            Myeloid_c2_LAM2_APOE          3              0                0         0.388      0.387      0.903           0.273                 0.053         ok
-   12  Myeloid_c9_Macrophage_2_CXCL10          1              2                0         0.462      0.462      0.462           0.475                 0.011         ok
-   13              Endothelial CXCL12          3              0                0         0.479      0.352      0.538           0.426                 0.095         ok
-   14           CAFs MSC iCAF-like s1          3              0                0         0.495      0.432      0.653           0.427                 0.011         ok
-   15           PVL Differentiated s3          1              2                0         0.508      0.508      0.508           0.466                 0.006         ok
-   16                   Myoepithelial          3              0                0         0.522      0.448      0.664           0.376                 0.009         ok
-   17                  Cancer LumB SC          3              0                0         0.608      0.563      0.782           0.610                 0.384         ok
-   18                  Cancer Her2 SC          3              0                0         0.700      0.642      0.820           0.482                 0.053         ok
-   19              CAFs myCAF like s5          3              0                0         0.866      0.839      0.951           0.882                 0.199         ok
-   20                    Plasmablasts          3              0                0         0.906      0.827      0.920           0.639                 0.000         ok
-   21                  B cells Memory          0              0                3            NA         NA         NA              NA                 0.000 no_ok_pair
-   22                   B cells Naive          0              3                0            NA         NA         NA              NA                 0.001 no_ok_pair
-   23           CAFs MSC iCAF-like s2          0              0                3            NA         NA         NA              NA                 0.001 no_ok_pair
-   24              CAFs myCAF like s4          0              3                0            NA         NA         NA              NA                 0.000 no_ok_pair
-   25           CAFs Transitioning s3          0              1                2            NA         NA         NA              NA                 0.001 no_ok_pair
-   26                  Cancer LumA SC          0              1                2            NA         NA         NA              NA                 0.016 no_ok_pair
-   27               Endothelial ACKR1          0              3                0            NA         NA         NA              NA                 0.000 no_ok_pair
-   28             Luminal Progenitors          0              3                0            NA         NA         NA              NA                 0.000 no_ok_pair
-   29             Myeloid_c0_DC_LAMP3          0              0                3            NA         NA         NA              NA                 0.004 no_ok_pair
-   30           Myeloid_c11_cDC2_CD1C          0              3                0            NA         NA         NA              NA                 0.000 no_ok_pair
-   31     Myeloid_c12_Monocyte_1_IL1B          0              0                3            NA         NA         NA              NA                 0.000 no_ok_pair
-   32          Myeloid_c3_cDC1_CLEC9A          0              0                3            NA         NA         NA              NA                 0.013 no_ok_pair
-   33         Myeloid_c4_DCs_pDC_IRF7          0              1                2            NA         NA         NA              NA                 0.000 no_ok_pair
-   34 Myeloid_c5_Macrophage_3_SIGLEC1          0              0                3            NA         NA         NA              NA                 0.000 no_ok_pair
-   35    Myeloid_c7_Monocyte_3_FCGR3A          0              1                2            NA         NA         NA              NA                 0.000 no_ok_pair
-   36    Myeloid_c8_Monocyte_2_S100A9          0              0                3            NA         NA         NA              NA                 0.006 no_ok_pair
-   37            T_cells_c0_CD4+_CCR7          0              0                3            NA         NA         NA              NA                 0.000 no_ok_pair
-   38            T_cells_c1_CD4+_IL7R          0              0                3            NA         NA         NA              NA                 0.000 no_ok_pair
-   39    T_cells_c10_NKT_cells_FCGR3A          0              0                3            NA         NA         NA              NA                 0.002 no_ok_pair
-   40    T_cells_c2_CD4+_T-regs_FOXP3          0              3                0            NA         NA         NA              NA                 0.001 no_ok_pair
-   41      T_cells_c3_CD4+_Tfh_CXCL13          0              1                2            NA         NA         NA              NA                 0.000 no_ok_pair
-   42           T_cells_c4_CD8+_ZFP36          0              0                3            NA         NA         NA              NA                 0.000 no_ok_pair
-   43            T_cells_c5_CD8+_GZMK          0              1                2            NA         NA         NA              NA                 0.000 no_ok_pair
-   44                T_cells_c6_IFIT1          0              1                2            NA         NA         NA              NA                 0.000 no_ok_pair
-   45            T_cells_c7_CD8+_IFNG          0              0                3            NA         NA         NA              NA                 0.000 no_ok_pair
-   46        T_cells_c9_NK_cells_AREG          0              0                3            NA         NA         NA              NA                 0.000 no_ok_pair
+    1    T_cells_c10_NKT_cells_FCGR3A          3              0                7        -0.305     -0.352      0.260          -0.284                 0.009         ok
+    2     Myeloid_c12_Monocyte_1_IL1B          1              2                7        -0.218     -0.218     -0.218          -0.222                 0.005         ok
+    3            T_cells_c5_CD8+_GZMK          1              5                4        -0.162     -0.162     -0.162          -0.301                 0.002         ok
+    4              CAFs myCAF like s4          3              7                0        -0.054     -0.164      0.323          -0.089                 0.006         ok
+    5      T_cells_c3_CD4+_Tfh_CXCL13          1              5                4        -0.047     -0.047     -0.047           0.218                 0.003         ok
+    6           Myeloid_c11_cDC2_CD1C          1              9                0        -0.027     -0.027     -0.027           0.021                 0.005         ok
+    7                  Cancer LumA SC          3              3                4         0.001     -0.039      0.834           0.037                 0.027         ok
+    8    T_cells_c2_CD4+_T-regs_FOXP3          3              7                0         0.011     -0.172      0.140          -0.029                 0.009         ok
+    9           CAFs Transitioning s3          3              3                4         0.021     -0.076      0.066          -0.033                 0.014         ok
+   10        T_cells_c9_NK_cells_AREG          1              2                7         0.034      0.034      0.034           0.223                 0.004         ok
+   11                 PVL_Immature s2         10              0                0         0.035     -0.043      0.416           0.050                 0.012         ok
+   12   Myeloid_c10_Macrophage_1_EGR1          6              0                4         0.037     -0.097      0.219          -0.007                 0.007         ok
+   13          Myeloid_c3_cDC1_CLEC9A          3              0                7         0.051     -0.002      0.744           0.304                 0.009         ok
+   14           T_cells_c4_CD8+_ZFP36          1              0                9         0.061      0.061      0.061           0.128                 0.000         ok
+   15                 PVL Immature s1          6              4                0         0.066     -0.203      0.368           0.079                 0.019         ok
+   16            T_cells_c1_CD4+_IL7R          1              0                9         0.078      0.078      0.078           0.172                 0.012         ok
+   17                   B cells Naive          1              9                0         0.102      0.102      0.102           0.100                 0.005         ok
+   18            T_cells_c8_CD8+_LAG3          6              4                0         0.108     -0.027      0.508           0.107                 0.008         ok
+   19           Myeloid_c1_LAM1_FABP5         10              0                0         0.110     -0.004      0.800           0.244                 0.011         ok
+   20               Endothelial ACKR1          3              7                0         0.141      0.102      0.627           0.132                 0.006         ok
+   21     Endothelial Lymphatic LYVE1         10              0                0         0.166      0.057      0.499           0.144                 0.021         ok
+   22           PVL Differentiated s3          6              4                0         0.175     -0.048      0.551           0.223                 0.009         ok
+   23                 Cancer Basal SC          6              4                0         0.228      0.111      0.688           0.185                 0.009         ok
+   24           CAFs MSC iCAF-like s2          3              0                7         0.233      0.011      0.361           0.140                 0.007         ok
+   25         Myeloid_c4_DCs_pDC_IRF7          3              3                4         0.241      0.055      0.388           0.082                 0.003         ok
+   26                T_cells_c6_IFIT1          3              3                4         0.278      0.145      0.818           0.161                 0.007         ok
+   27    Myeloid_c7_Monocyte_3_FCGR3A          1              5                4         0.291      0.291      0.291           0.299                 0.003         ok
+   28                Endothelial RGS5          6              4                0         0.292      0.032      0.578           0.268                 0.027         ok
+   29                    Plasmablasts         10              0                0         0.367     -0.204      0.920           0.470                 0.005         ok
+   30             Myeloid_c0_DC_LAMP3          3              0                7         0.372      0.230      0.456           0.261                 0.003         ok
+   31            T_cells_c7_CD8+_IFNG          1              2                7         0.418      0.418      0.418           0.416                 0.002         ok
+   32              Endothelial CXCL12         10              0                0         0.420      0.313      0.544           0.386                 0.063         ok
+   33            T_cells_c0_CD4+_CCR7          1              2                7         0.431      0.431      0.431           0.631                 0.006         ok
+   34                  B cells Memory          1              0                9         0.439      0.439      0.439           0.334                 0.008         ok
+   35    Myeloid_c8_Monocyte_2_S100A9          3              0                7         0.472      0.446      0.706           0.383                 0.005         ok
+   36                   Myoepithelial         10              0                0         0.507      0.344      0.855           0.360                 0.010         ok
+   37                  Mature Luminal         10              0                0         0.508     -0.026      0.774           0.496                 0.029         ok
+   38                         Cycling         10              0                0         0.528      0.088      0.807           0.488                 0.096         ok
+   39            Myeloid_c2_LAM2_APOE         10              0                0         0.587      0.302      0.903           0.550                 0.035         ok
+   40           CAFs MSC iCAF-like s1         10              0                0         0.608      0.432      0.822           0.406                 0.012         ok
+   41                  Cancer LumB SC         10              0                0         0.632      0.543      0.833           0.633                 0.278         ok
+   42  Myeloid_c9_Macrophage_2_CXCL10          6              4                0         0.704      0.462      0.822           0.602                 0.008         ok
+   43                  Cancer Her2 SC         10              0                0         0.725      0.614      0.820           0.574                 0.040         ok
+   44             Luminal Progenitors          1              9                0         0.738      0.738      0.738           0.580                 0.005         ok
+   45              CAFs myCAF like s5         10              0                0         0.755      0.181      0.951           0.795                 0.135         ok
+   46 Myeloid_c5_Macrophage_3_SIGLEC1          0              0               10            NA         NA         NA              NA                 0.000 no_ok_pair
 
 Agreement per method pair (median per-tumour r across cell types; median per-type r across tumours, ok types):
-                   pair n_tumours median_tumour_r n_tumour_r_na n_types_ok n_types_sparse n_types_constant median_type_r median_type_rho
-          nnls vs music      1980           0.794             0         18             13               15         0.330           0.269
-  nnls vs music_allgene      1980           0.795             0         14             12               20         0.442           0.319
- music vs music_allgene      1980           0.900             0         14             12               20         0.675           0.562
+                        pair n_tumours median_tumour_r n_tumour_r_na n_types_ok n_types_sparse n_types_constant median_type_r median_type_rho
+               nnls vs music      1980           0.794             0         18             13               15         0.330           0.269
+       nnls vs music_allgene      1980           0.795             0         14             12               20         0.442           0.319
+          nnls vs cibersortx      1980           0.127             0         25             12                9         0.150           0.144
+          nnls vs bayesprism      1980           0.472             0         25             12                9         0.336           0.304
+      music vs music_allgene      1980           0.900             0         14             12               20         0.675           0.562
+         music vs cibersortx      1980           0.275             0         24             11               11         0.059           0.068
+         music vs bayesprism      1980           0.670             0         24             11               11         0.347           0.333
+ music_allgene vs cibersortx      1980           0.186             0         16             12               18         0.328           0.255
+ music_allgene vs bayesprism      1980           0.602             0         16             12               18         0.501           0.476
+    cibersortx vs bayesprism      1980           0.609             0         45              0                1         0.361           0.263
 
-Link plot: 129 method x type points with pseudo-bulk status ok; drawn: 53 with METABRIC status ok; not drawn: constant_both 9, constant_comparator 9, constant_music 7, constant_music_allgene 12, constant_nnls 5, sparse_both 6, sparse_comparator 7, sparse_music 5, sparse_music_allgene 9, sparse_nnls 7
-  comparator: the mean of the other methods
+Link plot: cibersortx is the comparator, so it has no points of its own
+Link plot: 172 method x type points with pseudo-bulk status ok; drawn: 108 with METABRIC status ok; not drawn: constant_music 10, constant_music_allgene 15, constant_nnls 8, sparse_music 9, sparse_music_allgene 12, sparse_nnls 10
+  comparator: CIBERSORTx
 
 Done. Outputs in results/comparison/agreement

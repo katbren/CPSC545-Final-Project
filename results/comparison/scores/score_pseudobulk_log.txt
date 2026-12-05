@@ -1,4 +1,4 @@
-score_pseudobulk.R | 2026-11-30 22:04:01
+score_pseudobulk.R | 2026-12-04 22:46:32
 Arm: comparison | ref_min_patients = 2 | FULL RUN
 Truth: ref/pseudobulk_comparison | estimates: results/comparison/fractions | outputs: results/comparison/scores
 Thresholds: paper r >= 0.388 (p < 0.05 at n = 26), strict r >= 0.50; testable if present in >= 20 mixtures
@@ -7,11 +7,12 @@ Truth: 500 mixtures from 5 folds (100/100/100/100/100), 46 cell types; never pre
 Self-test passed (cell truth vs itself): 43 ok types all r = 1, RMSE = 0, bias = 0; 3 untestable
 Self-test passed (umi truth vs itself): 43 ok types all r = 1, RMSE = 0, bias = 0; 3 untestable
 
-Methods found   (3): nnls, music, music_allgene
-Methods skipped (2, no pseudobulk_<method>.csv in results/comparison/fractions): cibersortx, bayesprism
-Primary truth: nnls = cell, music = cell, music_allgene = cell
+Methods found   (5): nnls, music, music_allgene, cibersortx, bayesprism
+Methods skipped (0, no pseudobulk_<method>.csv in results/comparison/fractions): none
+Other pseudobulk_*.csv files in that folder, not in cfg$methods (ignored): pseudobulk_bayesprism_initial.csv
+Primary truth: nnls = cell, music = cell, music_allgene = cell, cibersortx = cell, bayesprism = umi
 
-Shared type set: 43 types with status ok for all 3 method(s).
+Shared type set: 43 types with status ok for all 5 method(s).
 
 Summary (primary truth; paper: 32 reliable types, median r 0.64):
         method truth_type type_set n_types_testable n_est_constant n_reliable_paper n_reliable_strict median_r_per_type median_r_per_sample overall_RMSE est_mass_absent_types
@@ -21,11 +22,17 @@ Summary (primary truth; paper: 32 reliable types, median r 0.64):
          music       cell   shared               43              0               30                22             0.545               0.513        0.053                 0.009
  music_allgene       cell      own               43              0               13                 9             0.290               0.281        0.070                 0.023
  music_allgene       cell   shared               43              0               13                 9             0.290               0.281        0.070                 0.023
+    cibersortx       cell      own               43              0               29                21             0.490               0.413        0.052                 0.010
+    cibersortx       cell   shared               43              0               29                21             0.490               0.413        0.052                 0.010
+    bayesprism        umi      own               43              0               36                31             0.642               0.687        0.053                 0.006
+    bayesprism        umi   shared               43              0               36                31             0.642               0.687        0.053                 0.006
 
 Sensitivity check, cell- vs UMI-fraction truth (own testable types):
         method primary median_r_cell median_r_umi n_reliable_paper_cell n_reliable_paper_umi
           nnls    cell         0.257        0.272                    10                   14
          music    cell         0.545        0.552                    30                   34
  music_allgene    cell         0.290        0.361                    13                   19
+    cibersortx    cell         0.490        0.567                    29                   33
+    bayesprism     umi         0.527        0.642                    32                   36
 
 Done. Outputs in results/comparison/scores
