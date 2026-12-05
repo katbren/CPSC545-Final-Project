@@ -1,0 +1,10 @@
+"","reproduction:cibersortx_wu","comparison:bayesprism","comparison:cibersortx","comparison:music","comparison:music_allgene","comparison:nnls","reproduction:music","reproduction:music_allgene","reproduction:nnls"
+"reproduction:cibersortx_wu",1,0.3201,0.4747,0.2077,0.1359,0.1283,0.1723,0.1154,0.131
+"comparison:bayesprism",0.3201,1,0.2721,0.1389,0.0891,0.0856,0.1213,0.0936,0.1057
+"comparison:cibersortx",0.4747,0.2721,1,0.1903,0.1206,0.1381,0.1483,0.1186,0.1293
+"comparison:music",0.2077,0.1389,0.1903,1,0.2043,0.1269,0.3002,0.1555,0.1313
+"comparison:music_allgene",0.1359,0.0891,0.1206,0.2043,1,0.1315,0.1626,0.3374,0.1646
+"comparison:nnls",0.1283,0.0856,0.1381,0.1269,0.1315,1,0.101,0.1057,0.1552
+"reproduction:music",0.1723,0.1213,0.1483,0.3002,0.1626,0.101,1,0.1699,0.0936
+"reproduction:music_allgene",0.1154,0.0936,0.1186,0.1555,0.3374,0.1057,0.1699,1,0.1208
+"reproduction:nnls",0.131,0.1057,0.1293,0.1313,0.1646,0.1552,0.0936,0.1208,1

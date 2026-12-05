@@ -118,6 +118,13 @@ cfg <- list(
   # Without it, near-all-zero columns give r = 1 or 0 from one or two tumours.
   agree_min_nonzero  = 20,
 
+  # ---- Ecotypes (scripts/ecotypes.R): Wu et al.'s consensus clustering, fixed in advance ----
+  # cola::consensus_partition on z-scored fractions (cell types x tumours), skmeans, all types.
+  eco_k                = 9,     # ecotypes (Wu fixed k = 9 when comparing between methods)
+  eco_max_k            = 10,    # Wu's max_k
+  eco_partition_repeat = 100,   # Wu's partition_repeat (dev mode uses 30)
+  eco_seed             = 123,   # Wu's set.seed(123) before consensus_partition
+
   # ---- METABRIC input (processed by Steven: genes x samples, linear scale, no NAs) ----
   metabric_file = "ref/metabric_linear.rds",
 

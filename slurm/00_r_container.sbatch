@@ -24,6 +24,6 @@ if [ ! -s "$SIF" ] || [ env/decon.def -nt "$SIF" ] || [ environment.yml -nt "$SI
   mv "$SIF.part" "$SIF"
 fi
 scripts/rscript.sh -e 'cat(R.version.string, "\n")
-  for (p in c("data.table", "HGNChelper", "dplyr", "here", "Matrix", "NMF", "scran", "MuSiC", "BayesPrism"))
+  for (p in c("data.table", "HGNChelper", "dplyr", "here", "Matrix", "NMF", "scran", "MuSiC", "BayesPrism", "cola", "skmeans", "survival"))
     cat(p, as.character(packageVersion(p)), "\n")'
 echo "== done $(date)"

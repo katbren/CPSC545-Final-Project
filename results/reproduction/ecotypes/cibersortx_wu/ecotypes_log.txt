@@ -1,0 +1,58 @@
+ecotypes.R | method: cibersortx_wu | 2026-12-04 14:36:40 | cola 2.16.1 | 4 cores
+Arm: reproduction | ref_min_patients = 1 | FULL RUN
+Settings: k = 9, max_k = 10, partition_repeat = 100, seed = 123, skmeans, rows z-scored
+Input: /home/sche455/CPSC545-repo/results/reproduction/fractions/metabric_cibersortx_wu.csv, 1980 tumours x 46 cell types
+Clustering on 46 cell types
+consensus_partition: 4.8 min; cola suggest_best_k = 9 (we use k = 9, as Wu)
+cola statistics per k (1-PAC, mean silhouette, concordance):
+     1-PAC mean_silhouette concordance
+  2  1.000           0.975       0.992
+  3  0.965           0.925       0.969
+  4  0.987           0.942       0.980
+  5  0.753           0.715       0.844
+  6  0.851           0.798       0.897
+  7  0.916           0.866       0.941
+  8  0.930           0.855       0.941
+  9  0.919           0.823       0.916
+  10 0.883           0.701       0.847
+
+Ecotypes (n, PAM50, events, 5-year KM survival):
+   ecotype   n pam50_Basal pam50_claudin-low pam50_Her2 pam50_LumA pam50_LumB pam50_NC pam50_Normal OS_events OS_5yr DSS_events DSS_5yr
+        E1 255           3                 1          3        151         84        1           12       149  0.820         52   0.905
+        E2 264          17               112         38         45         38        1           13       134  0.767         85   0.793
+        E3 237           4                45          3        107         10        0           68        98  0.878         52   0.911
+        E4 187           4                 0         17         45        117        0            4       125  0.756         77   0.798
+        E5 205         153                42          5          0          2        0            3       105  0.633         78   0.656
+        E6 238           2                 7         14        142         57        2           14       124  0.829         71   0.852
+        E7 154          19                 4         91         14         11        0           15       110  0.649         71   0.689
+        E8 217           4                 7         36        123         29        2           16       148  0.851         78   0.871
+        E9 223           3                 0         17         73        127        0            3       150  0.771         82   0.855
+Cox reference ecotype: E3 (best 5-year OS)
+
+Log-rank tests across ecotypes:
+   endpoint horizon    n events chisq df        p
+         OS    full 1980   1143  56.5  8 2.29e-09
+         OS     5yr 1980    427  77.0  8 1.92e-13
+        DSS    full 1979    646  60.8  8 3.26e-10
+        DSS     5yr 1980    337 101.1  8 2.59e-18
+
+Cox hazard ratios (OS, full follow-up):
+        model    n ecotype   HR lower95 upper95        p
+   unadjusted 1980      E1 1.47   1.143    1.90 2.84e-03
+   unadjusted 1980      E2 1.35   1.042    1.76 2.34e-02
+   unadjusted 1980      E4 1.91   1.463    2.48 1.79e-06
+   unadjusted 1980      E5 1.45   1.100    1.91 8.35e-03
+   unadjusted 1980      E6 1.25   0.956    1.62 1.03e-01
+   unadjusted 1980      E7 2.28   1.739    3.00 2.87e-09
+   unadjusted 1980      E8 1.43   1.110    1.85 5.83e-03
+   unadjusted 1980      E9 1.86   1.440    2.40 1.88e-06
+     age + ER 1980      E1 1.19   0.922    1.54 1.80e-01
+     age + ER 1980      E2 1.15   0.877    1.51 3.09e-01
+     age + ER 1980      E4 1.70   1.306    2.22 8.40e-05
+     age + ER 1980      E5 1.21   0.873    1.66 2.56e-01
+     age + ER 1980      E6 1.22   0.939    1.60 1.34e-01
+     age + ER 1980      E7 1.74   1.296    2.34 2.27e-04
+     age + ER 1980      E8 1.21   0.939    1.57 1.39e-01
+     age + ER 1980      E9 1.57   1.219    2.03 5.04e-04
+
+Done. Outputs in /home/sche455/CPSC545-repo/results/reproduction/ecotypes/cibersortx_wu

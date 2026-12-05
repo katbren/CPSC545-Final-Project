@@ -1,0 +1,59 @@
+ecotypes.R | method: nnls | 2026-12-04 14:36:41 | cola 2.16.1 | 4 cores
+Arm: comparison | ref_min_patients = 2 | FULL RUN
+Settings: k = 9, max_k = 10, partition_repeat = 100, seed = 123, skmeans, rows z-scored
+Input: /home/sche455/CPSC545-repo/results/comparison/fractions/metabric_nnls.csv, 1980 tumours x 46 cell types
+Dropped (constant across tumours, cannot be z-scored): B cells Memory; Myeloid_c4_DCs_pDC_IRF7; Myeloid_c5_Macrophage_3_SIGLEC1; T_cells_c0_CD4+_CCR7; T_cells_c1_CD4+_IL7R; T_cells_c10_NKT_cells_FCGR3A; T_cells_c4_CD8+_ZFP36; T_cells_c7_CD8+_IFNG; T_cells_c9_NK_cells_AREG
+Clustering on 37 cell types
+consensus_partition: 5.5 min; cola suggest_best_k = 8 (we use k = 9, as Wu)
+cola statistics per k (1-PAC, mean silhouette, concordance):
+     1-PAC mean_silhouette concordance
+  2  0.999           0.956       0.985
+  3  0.708           0.869       0.918
+  4  0.925           0.891       0.957
+  5  0.910           0.874       0.940
+  6  0.832           0.645       0.742
+  7  0.942           0.890       0.946
+  8  0.937           0.820       0.919
+  9  0.881           0.736       0.860
+  10 0.900           0.691       0.848
+
+Ecotypes (n, PAM50, events, 5-year KM survival):
+   ecotype   n pam50_Basal pam50_claudin-low pam50_Her2 pam50_LumA pam50_LumB pam50_NC pam50_Normal OS_events OS_5yr DSS_events DSS_5yr
+        E1 333           3                 3         13        167        120        1           26       202  0.828         88   0.895
+        E2 199          45                14         15         65         50        0           10       103  0.787         61   0.820
+        E3 299           6                30         31        159         48        0           25       187  0.806        110   0.827
+        E4 326          68                70         30         73         64        0           21       169  0.744        104   0.773
+        E5 208          23                15         22         65         72        2            9       118  0.791         67   0.835
+        E6 166          34                13         70         18         21        0           10       107  0.636         72   0.687
+        E7 226           4                26         34         75         69        3           15       151  0.787         84   0.846
+        E8 125           4                35          4         46         13        0           23        56  0.856         26   0.912
+        E9  98          22                12          5         32         18        0            9        50  0.755         34   0.765
+Cox reference ecotype: E8 (best 5-year OS)
+
+Log-rank tests across ecotypes:
+   endpoint horizon    n events chisq df        p
+         OS    full 1980   1143  28.3  8 4.13e-04
+         OS     5yr 1980    427  36.5  8 1.40e-05
+        DSS    full 1979    646  30.7  8 1.62e-04
+        DSS     5yr 1980    337  49.6  8 4.77e-08
+
+Cox hazard ratios (OS, full follow-up):
+        model    n ecotype   HR lower95 upper95        p
+   unadjusted 1980      E1 1.48   1.098    1.99 9.91e-03
+   unadjusted 1980      E2 1.24   0.898    1.72 1.90e-01
+   unadjusted 1980      E3 1.53   1.134    2.06 5.39e-03
+   unadjusted 1980      E4 1.37   1.015    1.86 3.98e-02
+   unadjusted 1980      E5 1.50   1.093    2.07 1.21e-02
+   unadjusted 1980      E6 1.95   1.409    2.69 5.41e-05
+   unadjusted 1980      E7 1.73   1.269    2.35 5.06e-04
+   unadjusted 1980      E9 1.13   0.772    1.66 5.27e-01
+     age + ER 1980      E1 1.35   1.004    1.82 4.71e-02
+     age + ER 1980      E2 1.26   0.909    1.75 1.65e-01
+     age + ER 1980      E3 1.42   1.052    1.91 2.20e-02
+     age + ER 1980      E4 1.30   0.958    1.77 9.15e-02
+     age + ER 1980      E5 1.35   0.979    1.85 6.77e-02
+     age + ER 1980      E6 1.72   1.238    2.40 1.26e-03
+     age + ER 1980      E7 1.43   1.054    1.95 2.20e-02
+     age + ER 1980      E9 1.19   0.808    1.74 3.84e-01
+
+Done. Outputs in /home/sche455/CPSC545-repo/results/comparison/ecotypes/nnls

@@ -1,0 +1,101 @@
+compare_ecotypes.R | 2026-12-04 22:34:06 | FULL RUN
+Runs found (9): comparison:bayesprism, comparison:cibersortx, comparison:music, comparison:music_allgene, comparison:nnls, reproduction:cibersortx_wu, reproduction:music, reproduction:music_allgene, reproduction:nnls
+
+ARI between runs:
+                             reproduction:cibersortx_wu comparison:bayesprism comparison:cibersortx comparison:music comparison:music_allgene comparison:nnls reproduction:music
+  reproduction:cibersortx_wu                       1.00                  0.32                  0.47             0.21                     0.14            0.13               0.17
+  comparison:bayesprism                            0.32                  1.00                  0.27             0.14                     0.09            0.09               0.12
+  comparison:cibersortx                            0.47                  0.27                  1.00             0.19                     0.12            0.14               0.15
+  comparison:music                                 0.21                  0.14                  0.19             1.00                     0.20            0.13               0.30
+  comparison:music_allgene                         0.14                  0.09                  0.12             0.20                     1.00            0.13               0.16
+  comparison:nnls                                  0.13                  0.09                  0.14             0.13                     0.13            1.00               0.10
+  reproduction:music                               0.17                  0.12                  0.15             0.30                     0.16            0.10               1.00
+  reproduction:music_allgene                       0.12                  0.09                  0.12             0.16                     0.34            0.11               0.17
+  reproduction:nnls                                0.13                  0.11                  0.13             0.13                     0.16            0.16               0.09
+                             reproduction:music_allgene reproduction:nnls
+  reproduction:cibersortx_wu                       0.12              0.13
+  comparison:bayesprism                            0.09              0.11
+  comparison:cibersortx                            0.12              0.13
+  comparison:music                                 0.16              0.13
+  comparison:music_allgene                         0.34              0.16
+  comparison:nnls                                  0.11              0.16
+  reproduction:music                               0.17              0.09
+  reproduction:music_allgene                       1.00              0.12
+  reproduction:nnls                                0.12              1.00
+
+Each run vs the reference (reproduction:cibersortx_wu), ecotypes matched by largest overlap:
+                          run n_ecotypes   ARI pct_tumours_in_matched_ecotype
+   reproduction:cibersortx_wu          9 1.000                          100.0
+        comparison:bayesprism          9 0.320                           59.9
+        comparison:cibersortx          9 0.475                           68.2
+             comparison:music          9 0.208                           43.9
+     comparison:music_allgene          9 0.136                           35.9
+              comparison:nnls          9 0.128                           32.9
+           reproduction:music          9 0.172                           39.6
+   reproduction:music_allgene          9 0.115                           33.5
+            reproduction:nnls          9 0.131                           35.7
+
+Jaccard overlap of each reference ecotype with its match (rows = reference ecotype):
+                   run
+  reference_ecotype comparison:bayesprism comparison:cibersortx comparison:music comparison:music_allgene comparison:nnls reproduction:cibersortx_wu reproduction:music reproduction:music_allgene
+                 E1                  0.36                  0.58             0.26                     0.15            0.36                       1.00               0.20                       0.20
+                 E2                  0.51                  0.65             0.45                     0.10            0.16                       1.00               0.26                       0.08
+                 E3                  0.47                  0.64             0.36                     0.22            0.25                       1.00               0.43                       0.20
+                 E4                  0.40                  0.48             0.07                     0.30            0.15                       1.00               0.06                       0.29
+                 E5                  0.81                  0.79             0.43                     0.20            0.13                       1.00               0.42                       0.30
+                 E6                  0.27                  0.39             0.27                     0.36            0.24                       1.00               0.39                       0.24
+                 E7                  0.48                  0.62             0.53                     0.45            0.39                       1.00               0.14                       0.31
+                 E8                  0.36                  0.42             0.12                     0.15            0.04                       1.00               0.15                       0.15
+                 E9                  0.39                  0.18             0.24                     0.10            0.10                       1.00               0.22                       0.13
+                   run
+  reference_ecotype reproduction:nnls
+                 E1              0.10
+                 E2              0.31
+                 E3              0.20
+                 E4              0.09
+                 E5              0.34
+                 E6              0.24
+                 E7              0.34
+                 E8              0.14
+                 E9              0.23
+
+Log-rank across ecotypes (OS and DSS, full follow-up and 5-year):
+                          run endpoint horizon    n chisq        p
+   reproduction:cibersortx_wu       OS    full 1980  56.5 2.29e-09
+   reproduction:cibersortx_wu       OS     5yr 1980  77.0 1.92e-13
+   reproduction:cibersortx_wu      DSS    full 1979  60.8 3.26e-10
+   reproduction:cibersortx_wu      DSS     5yr 1980 101.1 2.59e-18
+        comparison:bayesprism       OS    full 1980  52.0 1.67e-08
+        comparison:bayesprism       OS     5yr 1980 119.1 5.20e-22
+        comparison:bayesprism      DSS    full 1979  97.4 1.47e-17
+        comparison:bayesprism      DSS     5yr 1980 155.7 1.29e-29
+        comparison:cibersortx       OS    full 1980  44.6 4.32e-07
+        comparison:cibersortx       OS     5yr 1980  78.8 8.60e-14
+        comparison:cibersortx      DSS    full 1979  73.9 8.26e-13
+        comparison:cibersortx      DSS     5yr 1980 117.5 1.08e-21
+             comparison:music       OS    full 1980  45.9 2.45e-07
+             comparison:music       OS     5yr 1980  70.7 3.51e-12
+             comparison:music      DSS    full 1979  82.5 1.56e-14
+             comparison:music      DSS     5yr 1980 103.1 1.01e-18
+     comparison:music_allgene       OS    full 1980  33.9 4.29e-05
+     comparison:music_allgene       OS     5yr 1980  50.9 2.78e-08
+     comparison:music_allgene      DSS    full 1979  64.5 6.17e-11
+     comparison:music_allgene      DSS     5yr 1980  73.3 1.10e-12
+              comparison:nnls       OS    full 1980  28.3 4.13e-04
+              comparison:nnls       OS     5yr 1980  36.5 1.40e-05
+              comparison:nnls      DSS    full 1979  30.7 1.62e-04
+              comparison:nnls      DSS     5yr 1980  49.6 4.77e-08
+           reproduction:music       OS    full 1980  36.0 1.75e-05
+           reproduction:music       OS     5yr 1980  65.5 3.88e-11
+           reproduction:music      DSS    full 1979  57.9 1.21e-09
+           reproduction:music      DSS     5yr 1980  90.5 3.63e-16
+   reproduction:music_allgene       OS    full 1980  33.4 5.19e-05
+   reproduction:music_allgene       OS     5yr 1980  64.4 6.44e-11
+   reproduction:music_allgene      DSS    full 1979  56.5 2.28e-09
+   reproduction:music_allgene      DSS     5yr 1980  93.9 7.56e-17
+            reproduction:nnls       OS    full 1980  43.5 6.96e-07
+            reproduction:nnls       OS     5yr 1980  48.0 9.90e-08
+            reproduction:nnls      DSS    full 1979  29.7 2.35e-04
+            reproduction:nnls      DSS     5yr 1980  58.3 9.85e-10
+
+Done. Outputs in /home/sche455/CPSC545-repo/results/ecotype_comparison

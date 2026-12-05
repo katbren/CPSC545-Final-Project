@@ -1,0 +1,59 @@
+ecotypes.R | method: music | 2026-12-04 14:36:40 | cola 2.16.1 | 4 cores
+Arm: comparison | ref_min_patients = 2 | FULL RUN
+Settings: k = 9, max_k = 10, partition_repeat = 100, seed = 123, skmeans, rows z-scored
+Input: /home/sche455/CPSC545-repo/results/comparison/fractions/metabric_music.csv, 1980 tumours x 46 cell types
+Dropped (constant across tumours, cannot be z-scored): B cells Memory; CAFs MSC iCAF-like s2; Cancer LumA SC; Myeloid_c0_DC_LAMP3; Myeloid_c12_Monocyte_1_IL1B; Myeloid_c3_cDC1_CLEC9A; Myeloid_c5_Macrophage_3_SIGLEC1; Myeloid_c8_Monocyte_2_S100A9; T_cells_c0_CD4+_CCR7; T_cells_c1_CD4+_IL7R; T_cells_c4_CD8+_ZFP36
+Clustering on 35 cell types
+consensus_partition: 5.0 min; cola suggest_best_k = 10 (we use k = 9, as Wu)
+cola statistics per k (1-PAC, mean silhouette, concordance):
+     1-PAC mean_silhouette concordance
+  2  1.000           0.957       0.985
+  3  0.999           0.963       0.987
+  4  0.909           0.866       0.941
+  5  0.907           0.880       0.950
+  6  0.847           0.778       0.895
+  7  0.819           0.623       0.767
+  8  0.833           0.625       0.826
+  9  0.894           0.737       0.886
+  10 0.919           0.825       0.916
+
+Ecotypes (n, PAM50, events, 5-year KM survival):
+   ecotype   n pam50_Basal pam50_claudin-low pam50_Her2 pam50_LumA pam50_LumB pam50_NC pam50_Normal OS_events OS_5yr DSS_events DSS_5yr
+        E1 266           0                 1          0        193         48        0           24       146  0.874         43   0.961
+        E2 158         107                14         16          4         16        0            1        86  0.617         66   0.652
+        E3 226           5                 4         19        130         55        2           11       145  0.807         88   0.831
+        E4 289           6                 0         28         93        157        1            4       189  0.794        102   0.843
+        E5 170          26                 3         81         31         12        0           17       124  0.649         85   0.680
+        E6 226           7                 2         18         98         81        1           19       135  0.808         71   0.857
+        E7 129           6                48          0         28          2        0           45        50  0.853         26   0.892
+        E8 273           9                48         33         97         67        2           17       154  0.776        100   0.803
+        E9 243          43                98         29         26         37        0           10       114  0.776         65   0.806
+Cox reference ecotype: E1 (best 5-year OS)
+
+Log-rank tests across ecotypes:
+   endpoint horizon    n events chisq df        p
+         OS    full 1980   1143  45.9  8 2.45e-07
+         OS     5yr 1980    427  70.7  8 3.51e-12
+        DSS    full 1979    646  82.5  8 1.56e-14
+        DSS     5yr 1980    337 103.1  8 1.01e-18
+
+Cox hazard ratios (OS, full follow-up):
+        model    n ecotype    HR lower95 upper95        p
+   unadjusted 1980      E2 1.249   0.957    1.63 1.02e-01
+   unadjusted 1980      E3 1.209   0.961    1.52 1.05e-01
+   unadjusted 1980      E4 1.366   1.101    1.70 4.65e-03
+   unadjusted 1980      E5 1.741   1.370    2.21 5.71e-06
+   unadjusted 1980      E6 1.035   0.818    1.31 7.77e-01
+   unadjusted 1980      E7 0.782   0.567    1.08 1.34e-01
+   unadjusted 1980      E8 1.204   0.960    1.51 1.08e-01
+   unadjusted 1980      E9 0.917   0.717    1.17 4.92e-01
+     age + ER 1980      E2 1.260   0.934    1.70 1.30e-01
+     age + ER 1980      E3 1.238   0.983    1.56 6.92e-02
+     age + ER 1980      E4 1.228   0.989    1.52 6.28e-02
+     age + ER 1980      E5 1.476   1.141    1.91 2.99e-03
+     age + ER 1980      E6 1.035   0.818    1.31 7.76e-01
+     age + ER 1980      E7 0.844   0.611    1.17 3.05e-01
+     age + ER 1980      E8 1.255   0.998    1.58 5.25e-02
+     age + ER 1980      E9 0.831   0.637    1.08 1.74e-01
+
+Done. Outputs in /home/sche455/CPSC545-repo/results/comparison/ecotypes/music

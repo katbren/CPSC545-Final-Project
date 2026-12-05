@@ -1,0 +1,10 @@
+"run","n_ecotypes","ARI","pct_tumours_in_matched_ecotype"
+"reproduction:cibersortx_wu",9,1,100
+"comparison:bayesprism",9,0.320067590308326,59.9494949494949
+"comparison:cibersortx",9,0.474681198265772,68.1818181818182
+"comparison:music",9,0.207738093097149,43.8888888888889
+"comparison:music_allgene",9,0.135883723740139,35.8585858585859
+"comparison:nnls",9,0.128306103938566,32.8787878787879
+"reproduction:music",9,0.172339768897448,39.5959595959596
+"reproduction:music_allgene",9,0.115437686172894,33.4848484848485
+"reproduction:nnls",9,0.131040419796331,35.6565656565657
