@@ -81,17 +81,21 @@ How optimistic was the paper's check? In-sample, the paper reports a median r of
 BayesPrism, on the other hand, reaches 0.64 even when held out. MuSiC sits at 0.55 and NNLS at 0.26.
 So the paper's validation overstated CIBERSORTx's accuracy, but a held-out method can still match it.
 
-### Slide 16: Where the methods disagree on real tumours (1:30)
+### Slide 16: Where the methods disagree on real tumours (1:50)
 Now METABRIC, where there is no ground truth, so we can only ask whether the methods agree.
 They give quite different pictures. CIBERSORTx calls about a quarter of each tumour T cells and only 11% cancer cells; the least-squares methods call about 1% T cells and over 40% cancer cells.
 The least-squares methods agree with each other: NNLS and MuSiC have a median per-tumour correlation of 0.79. But they agree poorly with CIBERSORTx, at 0.13 to 0.27. BayesPrism is closest to CIBERSORTx, at 0.61.
-On the right, each point is one method and cell type. Pseudo-bulk accuracy does not predict agreement on METABRIC: the Spearman correlation is −0.14. Being right on our mixtures doesn't mean agreeing on real tumours.
+On the right, each point is one method for one cell type. The x-axis is how accurate that method was for that type on our held-out mixtures. The y-axis is how well it agrees with CIBERSORTx for that type on METABRIC. We compare against CIBERSORTx because it's the paper's method, the one the ecotypes were built from, so it has no points of its own.
+What we hoped to see was points sloping up and to the right: a method that's accurate for a cell type on our mixtures should also agree with CIBERSORTx on that type in real tumours.
+What we actually see is a shapeless cloud, with a Spearman correlation of −0.14. Being accurate on our mixtures tells you nothing about agreeing on real tumours.
+The most likely reason is the platform. Our mixtures are built from the same single-cell data as the reference, but METABRIC is microarray data, and each method handles that shift differently.
 
-### Slide 17: Can we reproduce the ecotypes with other methods? (1:15)
+### Slide 17: Can we reproduce the ecotypes with other methods? (1:25)
 Finally, the ecotypes. First, our CIBERSORTx reproduction does recover Wu's structure: we find the basal poor-survival ecotype, the HER2 ecotype and the immune ecotype.
 This heatmap shows the adjusted Rand index between runs; 1 means identical assignments. Just changing the reference cells for CIBERSORTx gives an ARI of 0.47, and moves about a third of tumours. Swapping the method lowers it further: BayesPrism 0.32, MuSiC 0.21 and NNLS 0.13.
 The most robust ecotype is the basal poor-survival one, kept by CIBERSORTx and BayesPrism but lost by NNLS. The HER2 ecotype is recovered moderately by every method.
-And every method's ecotypes still separate survival, with log-rank p below 0.001. So the survival signal survives, but which tumours fall in which ecotype changes.
+And every method's ecotypes still separate survival, with log-rank p below 0.001.
+So the take-home is: ecotypes predict survival no matter which method you use, but which tumours land in which ecotype depends heavily on the method, and even on which reference cells were sampled. Only the basal and HER2 poor-prognosis ecotypes are robust.
 
 ### Slide 18: Limitations (0:45)
 The main limitation is the platform mismatch. METABRIC is microarray data and our reference is 10x single-cell data. Only CIBERSORTx corrects for that, which likely explains why accuracy on our mixtures didn't carry over to METABRIC.
