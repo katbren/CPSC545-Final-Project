@@ -35,6 +35,10 @@
 # HOW TO RUN
 #   Rscript scripts/run_music.R pseudobulk    # all folds, each with its own reference
 #   Rscript scripts/run_music.R metabric      # METABRIC, reference from all 26 patients
+#   Rscript scripts/run_music.R tumour_insample  # paper-style check: 26 whole-tumour pseudo-bulks,
+#                                            #   reference from all 26 patients (in-sample)
+#   Rscript scripts/run_music.R tumour_heldout   # the same 26, each with its fold's held-out reference
+#   (tumour_* modes need scripts/simulate_tumour_pseudobulk.R; score with scripts/score_insample.R)
 #   (No argument = pseudobulk.)  Other arm: ARM=reproduction Rscript scripts/run_music.R ...
 #
 # OUTPUTS (in cfg$results_dir = results/<arm>/fractions/; dev: ref/results_dev/<arm>/)
@@ -54,7 +58,7 @@ source(here("scripts", "deconv_utils.R"))
 
 args <- commandArgs(trailingOnly = TRUE)
 mode <- if (length(args) >= 1) args[1] else "pseudobulk"
-dataset <- if (mode == "metabric") "metabric" else "pseudobulk"
+dataset <- dataset_of(mode)   # output prefix: pseudobulk, metabric, tumour_insample, tumour_heldout
 
 sc     <- load_sc(cfg)
 common <- load_common_genes(cfg, required = (mode == "metabric"))

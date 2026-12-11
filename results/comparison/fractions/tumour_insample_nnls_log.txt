@@ -1,0 +1,8 @@
+NNLS | mode: tumour_insample | FULL RUN | 2026-12-11 13:55:58
+Arm: comparison | ref_min_patients = 2 | FULL RUN
+Settings: n_markers=50, min_cpm=10, scale_genes=FALSE, ref_max_cells=200
+
+[tumours_insample] reference: 58504 cells from 26 patients | genes shared with bulk: 18094 | markers used: 2181
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  types with fewer than 50 markers: Myeloid_c12_Monocyte_1_IL1B (23); T_cells_c1_CD4+_IL7R (16); T_cells_c4_CD8+_ZFP36 (42)
+  samples NNLS could not fit (all zero): 0

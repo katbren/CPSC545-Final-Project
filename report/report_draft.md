@@ -1,22 +1,35 @@
 # Do breast cancer ecotypes survive a change of deconvolution method?
 
-Steven Chen, Brennan Katsube. CPSC 545 final report (draft, 2026-11-30)
+Steven Chen, Brennan Katsube. CPSC 545 final report (draft, 2026-12-11)
 
-> Status (Dec 4): Methods and Results are drafted from the finished runs. Still to write: Abstract,
-> Discussion, and Brennan's MuSiC/NNLS settings (3.3). Section 4.2 needs Brennan's review.
+> Status (Dec 11): All sections are drafted from the finished runs (Dec 4), plus two Dec 11 additions:
+> the in-sample check (3.2, Table 2b) and the lineage table/figure (Table 3, Fig. 3c). Brennan filled in
+> the Abstract, 3.3 (MuSiC/NNLS settings), 3.4, the Discussion's main answer, and reviewed 4.2. Every
+> number was re-checked against `results/`. Still to do: figures for the final layout; CIBERSORTx and
+> BayesPrism in-sample runs (Steven; `tumour_insample` / `tumour_heldout` modes); Steven's review.
 > Target length: 10 pages including figures. Suggested split: Steven writes Sections 3.1, 3.3, 3.5,
 > 3.6 and 4.1/4.3/4.4; Brennan writes Sections 3.2, 3.4 and 4.2.
 
-## Abstract (write last, ~200 words)
+## Abstract (~200 words)
 
 Wu et al. (2021) deconvolved 1,985 METABRIC bulk tumours with CIBERSORTx, using their single-cell
 breast cancer atlas as the reference. They clustered the estimated cell-state fractions into nine
 "ecotypes" with distinct survival. Deconvolution methods differ in their models and their known
 biases, so we asked whether the ecotypes depend on that one choice. We kept the reference cells,
 labels, genes and clustering fixed and changed only the method: CIBERSORTx, MuSiC, BayesPrism and
-an NNLS baseline. On pseudo-bulk mixtures from held-out patients, [TBD: ranking]. On METABRIC, the
-methods agreed [TBD] per cell type, and re-clustering gave ecotypes with ARI [TBD] against the
-CIBERSORTx ecotypes. [TBD: survival conclusion.]
+an NNLS baseline. On 500 pseudo-bulk mixtures from held-out patients, BayesPrism tracked the most
+of the 43 testable cell states (36 with r ≥ 0.39), ahead of MuSiC (30), CIBERSORTx (29) and NNLS
+(10). Held out, CIBERSORTx reached a median per-state r of 0.49, against 0.64 in the paper's
+in-sample check. Rebuilding that check on the same 26 tumours showed that including the test tumour
+in the reference alone raised MuSiC's median r from 0.43 to 0.52 and NNLS's from 0.24 to 0.36.
+On METABRIC, the methods gave very different compositions, and their per-state
+agreement with CIBERSORTx was low (median r 0.06–0.36). Pseudo-bulk accuracy did not predict this
+agreement. Re-clustering the other three methods' fractions gave ecotypes with ARI 0.13–0.32
+against our CIBERSORTx reproduction;
+re-sampling the CIBERSORTx reference cells alone gave 0.47. Every method's ecotypes still separated
+overall survival (log-rank p ≤ 4 × 10⁻⁴), but only the basal and HER2-enriched poor-prognosis
+ecotypes were recovered consistently. Ecotypes predict survival under every method, but tumour
+membership depends on the deconvolution method.
 
 ## 1. Introduction (~0.75 page)
 
@@ -51,8 +64,9 @@ CIBERSORTx ecotypes. [TBD: survival conclusion.]
     score.
 - **METABRIC.** From cBioPortal `brca_metabric`, the Illumina microarray file (log2) with clinical
   tables.
-  - We kept 1,980 tumours that have expression and overall survival. Wu used 1,985.
-    [TBD: one line on why the 5 differ, if we find out.]
+  - We kept 1,980 tumours that have expression and overall survival. Wu used 1,985; the current
+    cBioPortal release has no other tumours with both, and we could not identify the missing 5
+    (0.25% of the cohort).
   - Gene symbols were updated with HGNChelper 0.8.16, and 408 duplicate probes were averaged in log2,
     giving 20,184 genes.
   - All methods receive linear values (2^x).
@@ -91,6 +105,16 @@ In the comparison arm, excluded types are written as 0, so every output has the 
   - per-sample r, RMSE and bias;
   - a type is testable if present in ≥ 20 mixtures, and reliable at r ≥ 0.388 (Wu's p < 0.05 at
     n = 26) or r ≥ 0.5.
+- **In-sample check (the paper's design).** To measure the optimism directly, we rebuilt Wu's
+  check: 26 whole-tumour pseudo-bulks, each the sum of all of one patient's cells, with the patient's
+  real composition as truth (`simulate_tumour_pseudobulk.R`). Each method deconvolves these same 26
+  samples twice:
+  - *in-sample*: with the reference from all 26 patients (the METABRIC reference), as in the paper;
+  - *held out*: each tumour with its fold's reference, which excludes that patient (the references
+    of the main benchmark).
+  - Only the reference differs, so the change in r is the effect of the test tumour's own cells
+    being in the reference. Scored on the 43 testable types, r across the 26 tumours (the paper's n),
+    in-sample vs held-out compared per type with a paired Wilcoxon test (`score_insample.R`).
 
 ### 3.3 Deconvolution methods
 
@@ -106,18 +130,42 @@ In the comparison arm, excluded types are written as 0, so every output has the 
     only protein-coding genes are kept (vignette defaults). This leaves about 14,900 genes.
   - We report the final θ after the reference update. The Gibbs sampler uses a fixed seed per fold.
   - Its output is UMI fractions.
-- **MuSiC** (Wang 2019), commit f21fe67. [Brennan: settings]
-- **NNLS** baseline: non-negative least squares on the mean expression profile of each type.
-  [Brennan: normalisation]
+- **MuSiC** (Wang 2019), v1.0.0, commit f21fe67.
+  - `music_prop()` with package defaults, on raw counts. Input: all 18,094 shared genes; MuSiC
+    weights each gene by its cross-patient variance within each type, and adjusts for cell size, so
+    its output is cell fractions.
+  - A type needs ≥ 2 reference patients (`music_min_patients`), since MuSiC models variation across
+    patients. In the comparison arm the shared rule already guarantees this, so nothing extra is
+    excluded.
+  - We also kept MuSiC's unweighted all-gene NNLS estimate (`Est.prop.allgene`) as a cross-check,
+    reported as "MuSiC, all genes".
+- **NNLS** baseline (R `nnls`).
+  - Signature: the average raw counts per cell of each type, so the fitted amounts scale with
+    the number of cells (cell fractions). No further normalisation or gene scaling.
+  - Genes: the top 50 markers per type, ranked by specificity (CPM in the type + 1) / (CPM in the
+    next-highest type + 1), requiring ≥ 10 CPM in the type. Markers are chosen from the reference
+    patients only, separately for each fold.
+  - The non-negative solution is rescaled to sum to 1. All settings were fixed in `config.R`
+    before any accuracy results were seen.
 - Everything except CIBERSORTx runs in one Apptainer image built from the shared `environment.yml`
   (R 4.5.3), so both HPCs use identical package versions.
 
 ### 3.4 Agreement between methods on METABRIC
 
-- For each cell type, we compute the Spearman (and Pearson) correlation of its fractions across the
-  1,980 tumours, for every pair of methods.
-- We also compare the mean fraction of each major lineage per method, to show systematic offsets
-  (for example, cell versus UMI fractions).
+There is no ground truth on METABRIC, so we measure agreement between methods
+(`metabric_agreement.R`).
+
+- **Per tumour:** for every pair of methods, the Pearson correlation between the two estimated
+  compositions of each tumour (46 values), summarised by the median over the 1,980 tumours.
+- **Per cell type:** the Pearson (and Spearman) correlation of a type's fractions across the 1,980
+  tumours, for every pair of methods.
+  - A pair counts for a type only if both methods vary and give it a non-zero fraction in ≥ 20
+    tumours. Otherwise the type is marked sparse or constant; its r is still reported but not used
+    in medians. Without this rule, near-all-zero columns gave r = 1 or r = 0 from one or two tumours.
+- **Accuracy vs agreement:** for each method and type, pseudo-bulk r (Section 3.2) against the
+  METABRIC correlation with CIBERSORTx, the paper's method, summarised by Spearman's ρ.
+- **Lineages:** the mean fraction of each major lineage per method (sum of its states), to show
+  systematic offsets.
 
 ### 3.5 Ecotypes (Steven)
 
@@ -130,8 +178,9 @@ In the comparison arm, excluded types are written as 0, so every output has the 
   - We used cola 2.16.1; Wu used 1.2.0.
 - **Labels.** Ecotypes from each method are matched to the reference ecotypes by largest tumour
   overlap (Hungarian matching on the contingency table).
-- **Reference ecotypes:** (a) our CIBERSORTx reproduction; (b) Wu's published METABRIC assignments,
-  if available in their supplementary tables [TBD].
+- **Reference ecotypes:** our CIBERSORTx reproduction (reproduction arm). Wu's per-tumour METABRIC
+  ecotype assignments are not public in a usable form, so we compare with their published ecotype
+  sizes, defining states and survival instead.
 - **Robustness:**
   - ARI between methods.
   - Stability within each method: the cola consensus score and resampling.
@@ -199,7 +248,7 @@ labels are from their text and figure descriptions.
   - The basal E5 dropped to HR 1.21 (p = 0.26), since ER status already captures most of what
     separates it.
 
-### 4.2 Accuracy on held-out pseudo-bulk (Aim 3) [Brennan to review]
+### 4.2 Accuracy on held-out pseudo-bulk (Aim 3)
 
 **Table 2.** Accuracy on 500 held-out mixtures, 43 testable types, comparison arm. A type is
 "reliable" at r ≥ 0.39 (the paper's significance bar at n = 26) or at r ≥ 0.5.
@@ -218,12 +267,49 @@ labels are from their text and figure descriptions.
 - **Ranking.**
   - BayesPrism tracked the most types: it had the highest r for 27 of 43 types; CIBERSORTx and
     MuSiC had the highest r for 8 each.
-  - MuSiC with marker genes nearly doubled its median r compared with MuSiC on all genes, so gene
-    selection mattered as much as the choice of method.
+  - MuSiC's gene weighting nearly doubled its median r compared with its own unweighted all-gene
+    fit (0.55 vs 0.29), on the same genes. How genes are weighted mattered as much as the choice
+    of method.
   - NNLS was the weakest.
+- **Sensitivity to the truth used.** Scoring every method against the same truth narrows
+  BayesPrism's lead:
+  - Against cell fractions, BayesPrism has 32 reliable types and median r 0.53, against MuSiC's
+    30 and 0.55 and CIBERSORTx's 29 and 0.49. It is best for 15 types, MuSiC for 14, CIBERSORTx
+    for 12.
+  - Against UMI fractions, BayesPrism stays ahead: 36 and 0.64, against CIBERSORTx's 33 and 0.57
+    and MuSiC's 34 and 0.55.
+  - So BayesPrism tracks the most types under either truth, but its median-r lead over MuSiC
+    holds only when it is scored against the quantity it estimates.
 - **Optimism of the in-sample check.** Tested on held-out patients, CIBERSORTx reached a median
   per-type r of 0.49, against Wu's in-sample 0.64. That is a drop of about 0.15, with 29 rather than
-  32 reliable types (from 43 testable types rather than 46).
+  32 reliable types (from 43 testable types rather than 46). This comparison mixes two differences,
+  the leakage and the mixture design (26 whole tumours vs 500 varied mixtures), so we separated them
+  (Table 2b).
+
+**Table 2b.** The paper's in-sample check rebuilt: the same 26 whole-tumour pseudo-bulks, deconvolved
+with a reference that excludes the tumour (held out) or includes it (in-sample, Wu's design). 43
+types; reliable at r ≥ 0.388. [Fig. 2b: `results/comparison/scores/plots/insample_vs_heldout.pdf`]
+
+| Method | Median r per type, held out → in-sample | Reliable types | Types higher in-sample | Paired Wilcoxon p | Median r per tumour |
+|---|---|---|---|---|---|
+| MuSiC | 0.43 → **0.52** | 23 → 27 | 30 of 43 | **0.03** | 0.53 → 0.59 |
+| NNLS | 0.24 → **0.36** | 15 → 19 | 24 of 39 | 0.11 | 0.23 → **0.56** |
+| MuSiC, all genes | 0.35 → 0.30 | 18 → 17 | 21 of 42 | 0.70 | 0.27 → 0.28 |
+
+- **Leakage inflates accuracy for the methods that select or weight genes using the reference.**
+  - MuSiC gains 0.09 in median r and 4 reliable types, and NNLS gains 0.12 and 4 types.
+  - The gain is uneven across types: the median paired gain per type is 0.02 (MuSiC) and 0.07 (NNLS),
+    and a few types gain a lot: for NNLS, Cancer Basal SC (0.24 → 0.90) and T-regs (0.18 → 0.68);
+    for MuSiC, rare dendritic cells (cDC2 −0.11 → 0.49; LAMP3 DCs 0.09 → 0.60).
+  - NNLS's per-tumour r more than doubles (0.23 → 0.56), so the composition-level check is the most
+    flattering one.
+  - MuSiC's unweighted all-gene fit shows no gain. This fits the idea that leakage acts through the
+    genes a method picks (NNLS markers) or up-weights (MuSiC), which are then tuned to the test cells.
+- **Size of the effect.** Leakage alone moves MuSiC and NNLS by 0.09–0.12 in median r, similar to
+  the 0.15 gap between Wu's in-sample CIBERSORTx and our held-out CIBERSORTx. Held out, the 26 whole
+  tumours were harder than the 500 mixtures for MuSiC (0.43 vs 0.55), so the mixture design matters
+  too. CIBERSORTx's own in-sample vs held-out numbers need CIBERSORTx runs of the same 26 tumours
+  (pending).
 - **Stable vs fold-dependent types.** Few types passed r ≥ 0.5 in every fold (at most 10, for
   BayesPrism), so accuracy depends on which patients are held out.
 - **Types that are easy or hard for every method.**
@@ -239,16 +325,23 @@ labels are from their text and figure descriptions.
 [Fig. 3a: `results/comparison/agreement/plots/heatmap_pair_r.pdf`;
 Fig. 3b: `.../link_accuracy_agreement.pdf`]
 
-**Table 3.** Mean METABRIC fraction per lineage (sum of states), comparison arm.
+**Table 3.** Mean METABRIC fraction per lineage (sum of states; Wu's major cell types), comparison
+arm. For context, the last column is the scRNA atlas's own mean composition over its 26 tumours; it
+is not ground truth for METABRIC, because dissociation changes which cells are captured.
+[Fig. 3c: `results/comparison/agreement/plots/lineage_composition.pdf`; all lineages in
+`metabric_lineage_means.csv`, from `scripts/lineage_composition.R`]
 
-| Lineage | NNLS | MuSiC | CIBERSORTx | BayesPrism |
-|---|---|---|---|---|
-| Cancer (4 SC states) | 0.41 | 0.48 | **0.11** | 0.29 |
-| Cycling | 0.00 | 0.09 | 0.13 | 0.22 |
-| T cells | 0.01 | 0.01 | **0.26** | 0.04 |
-| Myeloid | 0.18 | 0.05 | 0.15 | 0.04 |
-| CAFs | 0.21 | 0.15 | 0.12 | 0.12 |
-| Endothelial | 0.11 | 0.17 | 0.09 | 0.11 |
+| Lineage | NNLS | MuSiC | CIBERSORTx | BayesPrism | *scRNA atlas* |
+|---|---|---|---|---|---|
+| Cancer (4 SC states) | 0.41 | 0.48 | **0.11** | 0.29 | *0.20* |
+| Cycling | 0.00 | 0.09 | 0.13 | 0.22 | *0.07* |
+| T/NK cells | 0.01 | 0.01 | **0.26** | 0.04 | *0.33* |
+| Myeloid | 0.18 | 0.05 | 0.15 | 0.04 | *0.10* |
+| CAFs | 0.21 | 0.15 | 0.12 | 0.12 | *0.07* |
+| Endothelial | 0.11 | 0.17 | 0.09 | 0.11 | *0.08* |
+| Normal epithelial | 0.02 | 0.02 | 0.05 | 0.10 | *0.03* |
+| PVL | 0.07 | 0.02 | 0.04 | 0.06 | *0.07* |
+| B cells + plasmablasts | 0.00 | 0.00 | 0.05 | 0.04 | *0.06* |
 
 - **Overall composition.**
   - CIBERSORTx assigns about a quarter of each tumour to T cells and about a tenth to the four cancer
@@ -257,6 +350,12 @@ Fig. 3b: `.../link_accuracy_agreement.pdf`]
   - On pseudo-bulk, CIBERSORTx *under*-estimated T cells (Section 4.2). Its high METABRIC T-cell
     share therefore most likely comes from the microarray-vs-scRNA platform difference, or from S-mode
     correcting it, and not from accuracy.
+  - CIBERSORTx's METABRIC composition is the closest to the atlas's own (T/NK 0.26 vs 0.33; cancer
+    0.11 vs 0.20). This fits S-mode pulling the bulk towards the reference's make-up. scRNA-seq
+    over-samples immune cells, so the atlas's 33% T/NK is itself unlikely to describe a bulk tumour.
+    The least-squares methods sit at the other extreme, with almost no T, B or plasma cells. Without
+    ground truth we cannot say which is closer, only that the methods disagree by lineage, not just
+    by state.
 - **Agreement per tumour.**
   - The least-squares methods agree closely with each other (median per-tumour r: NNLS vs MuSiC
     0.79, MuSiC vs MuSiC all-gene 0.90).
@@ -314,8 +413,9 @@ largest overlap. [Fig. 4: `results/ecotype_comparison/plots/ari_heatmap.pdf`]
 **Survival.**
 - Every run's ecotypes separate survival: OS log-rank p from 4 × 10⁻⁴ (NNLS) to 2 × 10⁻⁹
   (reproduction); 5-year DSS up to p = 10⁻²⁹ (BayesPrism).
-- The NNLS and MuSiC all-gene runs gave the weakest separation (OS χ² 28–34 vs 45–57 for the other
-  runs).
+- The NNLS and MuSiC all-gene runs gave the weakest separation in the comparison arm (OS χ² 28–34,
+  against 45–52 for CIBERSORTx, MuSiC and BayesPrism, and 56.5 for the reproduction). In the
+  reproduction arm, MuSiC (36.0) and MuSiC all-gene (33.4) were also weaker, and NNLS reached 43.5.
 - After adjusting for age and ER, the number of ecotypes with a significant HR varied from 1 to 6 of
   8 across runs. Which ecotypes carry independent prognostic information therefore depends on the
   method.
@@ -329,7 +429,24 @@ largest overlap. [Fig. 4: `results/ecotype_comparison/plots/ari_heatmap.pdf`]
 
 ## 5. Discussion (~1 page)
 
-- Main answer. [TBD]
+- **Main answer.** The survival association of the ecotypes is a property of the tumours; most of
+  the ecotype membership is a property of the method.
+  - Every method's ecotypes separate OS and DSS.
+  - Only the basal/proliferative and HER2-enriched poor-prognosis ecotypes are recovered across
+    methods. They are driven by strong cancer-cell programmes that every method picks up, and they
+    largely track PAM50 subtype (the basal ecotype loses significance after adjusting for ER).
+  - The immune and stromal ecotypes depend on rare or closely related states, which is where the
+    methods disagree most, both on pseudo-bulk and on METABRIC.
+  - Membership is fragile even within one method: re-sampling CIBERSORTx's reference cells alone
+    gives ARI 0.47, a noise floor that every other method falls below.
+- **The paper's accuracy check was optimistic.** Held out, CIBERSORTx lost about 0.15 in median r.
+  On identical tumours, putting the test tumour in the reference raised MuSiC's and NNLS's median r
+  by 0.09–0.12, so leakage can account for much of that gap. Accuracy checks should hold the test
+  patients out of the reference.
+- **Platform, not accuracy, shapes the METABRIC composition.** CIBERSORTx's high METABRIC T-cell
+  share, despite under-estimating T cells on pseudo-bulk, and its closeness to the atlas's own
+  composition suggest that platform effects and their correction drive much of what each method
+  reports on METABRIC.
 - **Caveats:**
   - Tumours are deconvolved against one atlas (26 patients), so rare states have one or two donors.
   - Microarray and scRNA come from different platforms; only CIBERSORTx corrects for this

@@ -53,7 +53,7 @@ source(here("scripts", "utils_symbols.R"))
 
 args    <- commandArgs(trailingOnly = TRUE)
 mode    <- if (length(args) >= 1) args[1] else "pseudobulk"
-dataset <- if (mode == "metabric") "metabric" else "pseudobulk"
+dataset <- dataset_of(mode)   # output prefix: pseudobulk, metabric, tumour_insample, tumour_heldout
 n_cores <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", "1"))
 obj_dir <- here(if (cfg$dev_mode) "ref/bayesprism_dev" else "ref/bayesprism")
 dir.create(obj_dir, recursive = TRUE, showWarnings = FALSE)

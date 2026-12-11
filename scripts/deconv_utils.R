@@ -18,7 +18,9 @@
 #                             capped per patient or paper-style 15% per type, fixed seed)
 #   reference_sampling_log()  per-type table of the 15% sampling, for the job logs
 #   load_common_genes()       read the shared scRNA-METABRIC gene list
-#   make_jobs()               list what to deconvolve: each pseudo-bulk fold, or METABRIC
+#   make_jobs()               list what to deconvolve: each pseudo-bulk fold, METABRIC, or the
+#                             whole-tumour pseudo-bulks (in-sample / held-out check)
+#   dataset_of()              output file prefix for a mode (pseudobulk, metabric, tumour_*)
 #   check_bulk()              sanity checks on a bulk matrix before deconvolving it
 #   stack_fractions()         pad each job's fractions to all cell types (0), then stack
 #   write_fractions()         save fractions in the agreed format and check rows sum to 1
@@ -159,13 +161,39 @@ load_common_genes <- function(cfg, required = FALSE) {
 # mode = "pseudobulk": one job per fold. The reference uses ONLY the other folds'
 #                      patients (never the fold's own test patients).
 # mode = "metabric"  : one job, reference from all patients.
+# Paper-style in-sample check (whole-tumour pseudo-bulks, one per patient, from
+# scripts/simulate_tumour_pseudobulk.R):
+# mode = "tumour_insample": one job, all 26 tumours, reference from all patients
+#                      (the METABRIC reference, so the test cells are in it: Wu's check).
+# mode = "tumour_heldout" : one job per fold, that fold's tumours, reference from the
+#                      other folds (the same references as "pseudobulk").
 # Each job: list(name, bulk = genes x samples matrix, ref_patients, seed)
 # Reference seed: cfg$seed (+ k for fold k) under "cap"; cfg$ref_seed (+ k) under
 # "fraction", so METABRIC uses exactly the paper's seed.
 # Pseudo-bulk is built from the original scRNA symbols, so its rows are updated
 # here exactly as load_sc() updates the reference (METABRIC is already updated).
+tumour_modes <- c("tumour_insample", "tumour_heldout")
+
+# Output file prefix for a mode: <dataset>_<method>.csv
+dataset_of <- function(mode) if (mode %in% c("metabric", tumour_modes)) mode else "pseudobulk"
+
 make_jobs <- function(mode, cfg, all_patients) {
   seed0 <- if (cfg$ref_sampling == "fraction") cfg$ref_seed else cfg$seed
+  if (mode %in% tumour_modes) {
+    f <- here(cfg$out_dir, "tumours_bulk.rds")
+    if (!file.exists(f)) stop("Run scripts/simulate_tumour_pseudobulk.R first (", f, " not found)")
+    bulk  <- update_row_symbols(as.matrix(readRDS(f)))
+    folds <- read.csv(here(cfg$out_dir, "patient_folds.csv"), stringsAsFactors = FALSE)
+    if (!setequal(colnames(bulk), folds$patient)) stop("tumours_bulk.rds and patient_folds.csv list different patients")
+    if (mode == "tumour_insample")
+      return(list(list(name = "tumours_insample", bulk = bulk, ref_patients = all_patients, seed = seed0)))
+    # Job names differ from "pseudobulk" mode's fold jobs, so cached per-job objects never collide
+    return(lapply(sort(unique(folds$fold)), function(k) list(
+      name         = paste0("tumours_fold", k),
+      bulk         = bulk[, folds$patient[folds$fold == k], drop = FALSE],
+      ref_patients = folds$patient[folds$fold != k],
+      seed         = seed0 + k)))
+  }
   if (mode == "pseudobulk") {
     f <- here(cfg$out_dir, "patient_folds.csv")
     if (!file.exists(f)) stop("Run scripts/simulate_pseudobulk.R first (", f, " not found)")
@@ -181,7 +209,7 @@ make_jobs <- function(mode, cfg, all_patients) {
     list(list(name = "metabric", bulk = as.matrix(readRDS(f)),
               ref_patients = all_patients, seed = seed0))
   } else {
-    stop("mode must be 'pseudobulk' or 'metabric', not '", mode, "'")
+    stop("mode must be 'pseudobulk', 'metabric', 'tumour_insample' or 'tumour_heldout', not '", mode, "'")
   }
 }
 

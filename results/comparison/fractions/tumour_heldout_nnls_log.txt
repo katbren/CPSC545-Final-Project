@@ -1,0 +1,28 @@
+NNLS | mode: tumour_heldout | FULL RUN | 2026-12-11 13:56:32
+Arm: comparison | ref_min_patients = 2 | FULL RUN
+Settings: n_markers=50, min_cpm=10, scale_genes=FALSE, ref_max_cells=200
+
+[tumours_fold1] reference: 40064 cells from 20 patients | genes shared with bulk: 18094 | markers used: 2096
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1; Myeloid_c7_Monocyte_3_FCGR3A; T_cells_c5_CD8+_GZMK
+  types with fewer than 50 markers: Myeloid_c12_Monocyte_1_IL1B (27); T_cells_c1_CD4+_IL7R (19)
+  samples NNLS could not fit (all zero): 0
+
+[tumours_fold2] reference: 47842 cells from 21 patients | genes shared with bulk: 18094 | markers used: 2195
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  types with fewer than 50 markers: Myeloid_c12_Monocyte_1_IL1B (29); T_cells_c1_CD4+_IL7R (26); T_cells_c4_CD8+_ZFP36 (40)
+  samples NNLS could not fit (all zero): 0
+
+[tumours_fold3] reference: 49417 cells from 21 patients | genes shared with bulk: 18094 | markers used: 2185
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  types with fewer than 50 markers: Myeloid_c12_Monocyte_1_IL1B (20); T_cells_c1_CD4+_IL7R (22); T_cells_c4_CD8+_ZFP36 (43)
+  samples NNLS could not fit (all zero): 0
+
+[tumours_fold4] reference: 46921 cells from 21 patients | genes shared with bulk: 18094 | markers used: 2185
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  types with fewer than 50 markers: Myeloid_c12_Monocyte_1_IL1B (21); T_cells_c1_CD4+_IL7R (14)
+  samples NNLS could not fit (all zero): 0
+
+[tumours_fold5] reference: 49739 cells from 21 patients | genes shared with bulk: 18094 | markers used: 2174
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  types with fewer than 50 markers: Myeloid_c12_Monocyte_1_IL1B (19); T_cells_c1_CD4+_IL7R (16); T_cells_c4_CD8+_ZFP36 (39)
+  samples NNLS could not fit (all zero): 0

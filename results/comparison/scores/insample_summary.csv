@@ -1,0 +1,7 @@
+"method","design","truth_type","n_types_scored","n_est_constant","n_reliable_paper","n_reliable_strict","median_r_per_type","median_r_per_sample","median_r_500_mixtures","paper_n_reliable","paper_median_r"
+"nnls","heldout","cell",43,2,15,12,0.243463690788387,0.232396601021633,0.256703462958737,32,0.64
+"nnls","insample","cell",43,3,19,15,0.361719392281414,0.555810884792045,0.256703462958737,32,0.64
+"music","heldout","cell",43,0,23,21,0.433690534989652,0.52794781926971,0.545138258271241,32,0.64
+"music","insample","cell",43,0,27,22,0.522346978853463,0.588444834679049,0.545138258271241,32,0.64
+"music_allgene","heldout","cell",43,1,18,12,0.344945814147241,0.27397867213438,0.289582575994017,32,0.64
+"music_allgene","insample","cell",43,1,17,12,0.295701179718082,0.276587027698577,0.289582575994017,32,0.64

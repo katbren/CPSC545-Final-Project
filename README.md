@@ -95,3 +95,26 @@ Run them in that order (the agreement link plot uses the scores). Optional argum
   other methods (the plot title says which).
 - The scripts stop with a clear message on a column that is not an agreed cell type, pseudo-bulk sample IDs that
   differ from the truth, or NA/negative values.
+
+METABRIC lineage shares (report Table 3; light): `DEV_MODE=FALSE Rscript scripts/lineage_composition.R`
+-> `results/<arm>/agreement/metabric_lineage_means.csv` and `plots/lineage_composition.pdf`.
+
+### Paper-style in-sample check (both)
+
+Wu et al. checked CIBERSORTx on 26 whole-tumour pseudo-bulks with a reference built from the same tumours.
+We deconvolve the same 26 whole-tumour pseudo-bulks twice: with the all-patient reference (in-sample, as the
+paper) and with each tumour's fold reference (held out; the same references as the main benchmark). The
+difference in r is the optimism of the in-sample design.
+
+```
+DEV_MODE=FALSE Rscript scripts/simulate_tumour_pseudobulk.R   # ref/pseudobulk_<arm>/tumours_*
+DEV_MODE=FALSE Rscript scripts/run_nnls.R  tumour_insample     # and tumour_heldout
+DEV_MODE=FALSE Rscript scripts/run_music.R tumour_insample     # and tumour_heldout
+sbatch --export=ALL,DEV_MODE=FALSE slurm/04_bayesprism.sbatch tumour_insample   # and tumour_heldout
+DEV_MODE=FALSE Rscript scripts/score_insample.R                -> results/<arm>/scores/insample_*
+```
+
+Outputs `<results_dir>/tumour_insample_<method>.csv` and `tumour_heldout_<method>.csv` (patient IDs as rows).
+`score_insample.R` scores every method that has both files (43 testable types, r across the 26 tumours, the
+paper's n), and skips the rest. CIBERSORTx needs exports of the same jobs (`make_jobs()` modes `tumour_insample`
+/ `tumour_heldout` in `deconv_utils.R`).

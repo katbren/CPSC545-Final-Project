@@ -1,0 +1,7 @@
+MuSiC 1.0.0 | mode: tumour_insample | FULL RUN | 2026-12-11 13:57:43
+Arm: comparison | ref_min_patients = 2 | FULL RUN
+Settings: music_min_patients=2, min_donor_cells=5, ref_max_cells=200
+
+[tumours_insample] reference: 58504 cells from 26 patients | genes shared with bulk: 18094 | types used: 45
+  types excluded by shared rule (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  types excluded additionally by music_min_patients = 2 (written as 0): none

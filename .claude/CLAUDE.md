@@ -33,7 +33,11 @@ Wu et al. 2021 (Nat Genet) deconvolved METABRIC bulk tumours with CIBERSORTx, us
 5. `scripts/score_pseudobulk.R [arm]` : accuracy per method on pseudo-bulk -> `results/<arm>/scores/`.
 6. `scripts/metabric_agreement.R [arm]` : method agreement on METABRIC -> `results/<arm>/agreement/`.
    Run after step 5 (its link plot reads `scores/pseudobulk_per_type.csv`).
-   Steps 5-6 score whichever of `cfg$methods` have files (exact names `pseudobulk_<method>.csv` /
+   `scripts/lineage_composition.R [arm]` : METABRIC lineage shares per method (report Table 3) -> `agreement/`.
+7. In-sample check (paper's design vs held out, same 26 whole-tumour pseudo-bulks):
+   `scripts/simulate_tumour_pseudobulk.R`, then each method in modes `tumour_insample` and `tumour_heldout`,
+   then `scripts/score_insample.R [arm]` -> `results/<arm>/scores/insample_*`.
+   Steps 5-7 score whichever of `cfg$methods` have files (exact names `pseudobulk_<method>.csv` /
    `metabric_<method>.csv`), log the rest as skipped, and should be re-run whenever a method's results change.
 
 ## Key rules
