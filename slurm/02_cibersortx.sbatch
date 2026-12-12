@@ -13,13 +13,15 @@
 #   Method comparison (inputs from 02b_cibersortx_ref_compare.R, run that first):
 #     sbatch slurm/02_cibersortx.sbatch cmp_metabric
 #     sbatch slurm/02_cibersortx.sbatch cmp_fold1    # ... cmp_fold5
+#   Reproduction-arm pseudo-bulk (inputs from ARM=reproduction 02b ... pseudobulk):
+#     sbatch --export=ALL,ARM=reproduction,DEV_MODE=FALSE slurm/02_cibersortx.sbatch rep_fold1   # ... rep_fold5
 # Wu's settings (ecotypes/run_docker_cibersortx.sh): signature G.min 300,
 # G.max 500, q 0.01, filter FALSE, k.max 999, replicates 5, sampling 0.5,
 # fraction 0.75; fractions perm 0, relative, QN FALSE, S-mode batch correction
 # for METABRIC (none for pseudo-bulk, as Wu).
 # Needs ~/.cibersortx (chmod 600):  CIBERSORTX_USER=<email>  CIBERSORTX_TOKEN=<token>
 set -euo pipefail
-RUN=${1:?usage: sbatch slurm/02_cibersortx.sbatch <wu_fine|wu_major|cmp_metabric|cmp_foldK>}
+RUN=${1:?usage: sbatch slurm/02_cibersortx.sbatch <wu_fine|wu_major|cmp_metabric|cmp_foldK|rep_foldK>}
 WORK=ref/cibersortx/$RUN            # ref/cibersortx is a git-ignored link to scratch
 SIF=ref/containers/cibersortx_fractions.sif
 [ -r "$HOME/.cibersortx" ] || { echo "missing ~/.cibersortx"; exit 1; }
@@ -27,7 +29,7 @@ source "$HOME/.cibersortx"
 : "${CIBERSORTX_USER:?}" "${CIBERSORTX_TOKEN:?}"
 
 module load apptainer/1.3.5
-export APPTAINERENV_DEV_MODE=${DEV_MODE:-TRUE}   # read by config.R (cmp_* runs)
+export APPTAINERENV_DEV_MODE=${DEV_MODE:-TRUE}   # read by config.R (cmp_*/rep_* runs)
 mkdir -p "$WORK/data" "$WORK/sig" "$WORK/fractions"
 WORK=$(readlink -f "$WORK")
 
@@ -37,7 +39,7 @@ case $RUN in
     cp data/metabric_mixture_linear_common.txt "$WORK/data/mixture.txt"
     SMODE=TRUE ;;
   cmp_metabric) SMODE=TRUE ;;
-  cmp_fold*)    SMODE=FALSE ;;
+  cmp_fold*|rep_fold*) SMODE=FALSE ;;
   *) echo "unknown run $RUN"; exit 1 ;;
 esac
 for f in refsample.txt mixture.txt; do

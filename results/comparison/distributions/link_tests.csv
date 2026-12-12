@@ -1,0 +1,10 @@
+"x","y","rho","p","n"
+"coherence_mb","median_pair_r",0.560737812911726,6.16658231425366e-05,45
+"coherence_drop","median_pair_r",-0.0636363636363636,0.67792636324589,45
+"low_on_array","median_pair_r",-0.107278183359714,0.48304015702489,45
+"coherence_mb","agree_cbx_nnls",0.239230769230769,0.249429720843155,25
+"coherence_mb","agree_cbx_music",0.528695652173913,0.00790508595502981,24
+"coherence_mb","agree_cbx_bayesprism",0.566534914361001,4.97351321381342e-05,45
+"coherence_pb","pb_accuracy_median",0.415282392026578,0.00561896644813246,43
+"coherence_mb","pb_accuracy_median",0.0934762911507098,0.551034580316095,43
+"coherence_pb","coherence_mb",0.47562582345191,0.000959897796315411,45

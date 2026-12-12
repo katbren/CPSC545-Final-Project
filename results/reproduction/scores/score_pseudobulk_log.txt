@@ -1,0 +1,40 @@
+score_pseudobulk.R | 2026-12-11 17:24:07
+Arm: reproduction | ref_min_patients = 1 | FULL RUN
+Truth: ref/pseudobulk_reproduction | estimates: results/reproduction/fractions | outputs: results/reproduction/scores
+Thresholds: paper r >= 0.388 (p < 0.05 at n = 26), strict r >= 0.50; testable if present in >= 20 mixtures
+
+Truth: 500 mixtures from 5 folds (100/100/100/100/100), 46 cell types; never present in any mixture (3): Myeloid_c5_Macrophage_3_SIGLEC1; Myeloid_c7_Monocyte_3_FCGR3A; T_cells_c5_CD8+_GZMK
+Self-test passed (cell truth vs itself): 43 ok types all r = 1, RMSE = 0, bias = 0; 3 untestable
+Self-test passed (umi truth vs itself): 43 ok types all r = 1, RMSE = 0, bias = 0; 3 untestable
+
+Methods found   (5): nnls, music, music_allgene, cibersortx, bayesprism
+Methods skipped (0, no pseudobulk_<method>.csv in results/reproduction/fractions): none
+Other pseudobulk_*.csv files in that folder, not in cfg$methods (ignored): pseudobulk_bayesprism_initial.csv
+Primary truth: nnls = cell, music = cell, music_allgene = cell, cibersortx = cell, bayesprism = umi
+
+Shared type set: 41 types with status ok for all 5 method(s).
+  not shared: Myeloid_c0_DC_LAMP3 (nnls ok, music est_constant, music_allgene est_constant, cibersortx ok, bayesprism ok)
+  not shared: Myeloid_c3_cDC1_CLEC9A (nnls ok, music est_constant, music_allgene est_constant, cibersortx ok, bayesprism ok)
+
+Summary (primary truth; paper: 32 reliable types, median r 0.64):
+        method truth_type type_set n_types_testable n_est_constant n_reliable_paper n_reliable_strict median_r_per_type median_r_per_sample overall_RMSE est_mass_absent_types
+          nnls       cell      own               43              0               14                 9             0.300               0.252        0.081                 0.012
+          nnls       cell   shared               41              0               14                 9             0.335               0.245        0.083                 0.012
+         music       cell      own               43              2               28                22             0.506               0.565        0.048                 0.000
+         music       cell   shared               41              0               28                22             0.506               0.560        0.049                 0.000
+ music_allgene       cell      own               43              2               13                 7             0.274               0.236        0.072                 0.000
+ music_allgene       cell   shared               41              0               13                 7             0.274               0.229        0.073                 0.000
+    cibersortx       cell      own               43              0               30                21             0.490               0.446        0.051                 0.011
+    cibersortx       cell   shared               41              0               29                21             0.510               0.443        0.052                 0.011
+    bayesprism        umi      own               43              0               36                28             0.634               0.665        0.052                 0.006
+    bayesprism        umi   shared               41              0               34                26             0.634               0.663        0.053                 0.006
+
+Sensitivity check, cell- vs UMI-fraction truth (own testable types):
+        method primary median_r_cell median_r_umi n_reliable_paper_cell n_reliable_paper_umi
+          nnls    cell         0.300        0.336                    14                   20
+         music    cell         0.506        0.530                    28                   31
+ music_allgene    cell         0.274        0.345                    13                   19
+    cibersortx    cell         0.490        0.581                    30                   33
+    bayesprism     umi         0.557        0.634                    33                   36
+
+Done. Outputs in results/reproduction/scores

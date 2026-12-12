@@ -1,0 +1,28 @@
+BayesPrism 2.2.3 | mode: pseudobulk | FULL RUN | 2026-12-11 16:05:59 | 32 cores
+Arm: reproduction | ref_min_patients = 1 | FULL RUN
+Settings: ref_max_cells=200, gene groups removed=Rb/Mrp/other_Rb/chrM/MALAT1/chrX/chrY, exp.cells=5, protein_coding=TRUE, key=none
+
+[fold1] reference: 9561 cells from 20 patients, 44 types | bulk samples: 100
+  genes: 18094 shared with bulk/genes_common -> 15398 after cleanup.genes -> 14049 used (protein-coding)
+  types excluded from reference (< 1 patients with >= 5 cells; written as 0): Myeloid_c7_Monocyte_3_FCGR3A; T_cells_c5_CD8+_GZMK
+  run time: 15.0 min
+
+[fold2] reference: 12589 cells from 21 patients, 45 types | bulk samples: 100
+  genes: 18094 shared with bulk/genes_common -> 15600 after cleanup.genes -> 14228 used (protein-coding)
+  types excluded from reference (< 1 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  run time: 15.5 min
+
+[fold3] reference: 12626 cells from 21 patients, 46 types | bulk samples: 100
+  genes: 18094 shared with bulk/genes_common -> 15610 after cleanup.genes -> 14238 used (protein-coding)
+  types excluded from reference (< 1 patients with >= 5 cells; written as 0): none
+  run time: 15.6 min
+
+[fold4] reference: 12298 cells from 21 patients, 46 types | bulk samples: 100
+  genes: 18094 shared with bulk/genes_common -> 15639 after cleanup.genes -> 14265 used (protein-coding)
+  types excluded from reference (< 1 patients with >= 5 cells; written as 0): none
+  run time: 15.1 min
+
+[fold5] reference: 12959 cells from 21 patients, 46 types | bulk samples: 100
+  genes: 18094 shared with bulk/genes_common -> 15668 after cleanup.genes -> 14282 used (protein-coding)
+  types excluded from reference (< 1 patients with >= 5 cells; written as 0): none
+  run time: 15.2 min

@@ -10,6 +10,7 @@
 #   wu_fine       results/reproduction/fractions/metabric_cibersortx_wu.csv        (46 types)
 #   wu_major      results/reproduction/fractions/metabric_cibersortx_wu_major.csv  (9 types)
 #   cmp_metabric  <cfg$results_dir>/metabric_cibersortx.csv           (comparison arm)
+#   rep_fold<k>   as cmp_fold<k>, reproduction arm (ARM=reproduction): results/reproduction/fractions/
 #   cmp_fold<k>   ref/cibersortx/cmp_fold<k>/fractions.csv, and once every fold in
 #                 patient_folds.csv is done: <cfg$results_dir>/pseudobulk_cibersortx.csv
 #                 (all folds stacked, as run_nnls.R / run_music.R do)
@@ -38,8 +39,10 @@ if (startsWith(run, "wu_")) {
               c(wu_fine = "metabric_cibersortx_wu.csv",
                 wu_major = "metabric_cibersortx_wu_major.csv")[[run]])
   cell_types <- colnames(F)
-} else if (startsWith(run, "cmp_")) {
+} else if (startsWith(run, "cmp_") || startsWith(run, "rep_")) {
   source(here("scripts", "config.R"))
+  want <- c(cmp_ = "comparison", rep_ = "reproduction")[[substr(run, 1, 4)]]
+  if (cfg$arm != want) stop(run, " belongs to the ", want, " arm, but ARM = ", cfg$arm, call. = FALSE)
   labs <- fread(here("ref", "cibersortx", run, "data", "labels.tsv"))
   colnames(F) <- labs$label[match(colnames(F), labs$safe)]
   stopifnot(!anyNA(colnames(F)))
@@ -63,9 +66,9 @@ fwrite(qc, sub("\\.csv$", "_qc.csv", out))
 cat(sprintf("wrote %s: %d samples x %d cell types\n", out, nrow(F), length(cell_types)))
 
 # pseudo-bulk: stack the folds into one file once all of them are collected
-if (startsWith(run, "cmp_fold")) {
+if (grepl("^(cmp|rep)_fold", run)) {
   folds <- sort(unique(read.csv(here(cfg$out_dir, "patient_folds.csv"))$fold))
-  fs <- here("ref", "cibersortx", paste0("cmp_fold", folds), "fractions.csv")
+  fs <- here("ref", "cibersortx", paste0(substr(run, 1, 4), "fold", folds), "fractions.csv")
   if (all(file.exists(fs))) {
     all_f <- do.call(rbind, lapply(fs, function(f) as.matrix(read.csv(f, row.names = 1, check.names = FALSE))))
     pb <- here(cfg$results_dir, "pseudobulk_cibersortx.csv")

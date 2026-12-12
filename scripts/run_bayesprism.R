@@ -39,7 +39,7 @@
 #   <dataset>_bayesprism.csv          samples x cell types, final theta (agreed format)
 #   <dataset>_bayesprism_initial.csv  initial theta (before reference update)
 #   <dataset>_bayesprism_log.txt      reference size, genes kept at each filter, missing types
-#   ref/bayesprism[_dev]/<job>.rds    full BayesPrism result object, per job
+#   ref/bayesprism[_<arm>][_dev]/<job>.rds  full BayesPrism result object, per job (no suffix = comparison)
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -55,7 +55,10 @@ args    <- commandArgs(trailingOnly = TRUE)
 mode    <- if (length(args) >= 1) args[1] else "pseudobulk"
 dataset <- dataset_of(mode)   # output prefix: pseudobulk, metabric, tumour_insample, tumour_heldout
 n_cores <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", "1"))
-obj_dir <- here(if (cfg$dev_mode) "ref/bayesprism_dev" else "ref/bayesprism")
+# comparison arm keeps ref/bayesprism[_dev]; other arms get their own folder, so a
+# reproduction run never overwrites the comparison objects
+obj_dir <- here(paste0("ref/bayesprism", if (cfg$arm != "comparison") paste0("_", cfg$arm) else "",
+                       if (cfg$dev_mode) "_dev" else ""))
 dir.create(obj_dir, recursive = TRUE, showWarnings = FALSE)
 
 sc     <- load_sc(cfg)

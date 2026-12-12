@@ -195,6 +195,18 @@ There is no ground truth on METABRIC, so we measure agreement between methods
   - unadjusted, and adjusted for age at diagnosis and ER status.
 - **What we compare:** whether the hazard ratios keep their direction and significance across methods.
 
+### 3.7 Pseudo-bulk vs METABRIC distributions (`compare_distributions.R`)
+
+Added after reviewer feedback, to check whether the pseudo-bulk test resembles METABRIC.
+- **Composition.**
+  - We compared the true pseudo-bulk fractions (500 mixtures) with each method's METABRIC estimates, per lineage.
+  - Coverage: the share of METABRIC tumours that fall outside the 1st–99th percentile of the pseudo-bulk truth.
+  - We also compared the subtype mix of the pseudo-bulk templates with METABRIC's (from ER/PR/HER2 status).
+- **Marker genes.**
+  - Each cell type's marker set is the NNLS markers chosen from all 26 patients: up to 50 per type, fixed before any results.
+  - *Coherence* is the median pairwise Spearman correlation between a type's markers across samples. It is computed on log2(CPM + 1) for pseudo-bulk and on log2 for METABRIC. Markers of one cell type should rise and fall together as that type's share changes.
+  - We test across cell types (Spearman) whether coherence on METABRIC relates to agreement between methods, and whether it relates to pseudo-bulk accuracy.
+
 ## 4. Results (~4 pages)
 
 Figure files (PDF) are listed in brackets. All numbers come from the committed outputs in
@@ -310,6 +322,12 @@ types; reliable at r ≥ 0.388. [Fig. 2b: `results/comparison/scores/plots/insam
   tumours were harder than the 500 mixtures for MuSiC (0.43 vs 0.55), so the mixture design matters
   too. CIBERSORTx's own in-sample vs held-out numbers need CIBERSORTx runs of the same 26 tumours
   (pending).
+- **Reproduction-arm references give the same accuracy.** Re-running every method on the reproduction
+  arm's 500 held-out mixtures (references from a random 15% of each type's cells, as Wu did, instead of
+  at most 200 cells per patient) changed little: BayesPrism 36 reliable types, median r 0.63 (comparison
+  arm 36, 0.64); CIBERSORTx 30, 0.49 (29, 0.49); MuSiC 28, 0.51 (30, 0.55); MuSiC all genes 13, 0.27
+  (13, 0.29); NNLS 14, 0.30 (10, 0.26). So the ranking does not depend on how reference cells are
+  sampled. [`results/reproduction/scores/pseudobulk_summary.csv`]
 - **Stable vs fold-dependent types.** Few types passed r ≥ 0.5 in every fold (at most 10, for
   BayesPrism), so accuracy depends on which patients are held out.
 - **Types that are easy or hard for every method.**
@@ -426,6 +444,32 @@ largest overlap. [Fig. 4: `results/ecotype_comparison/plots/ari_heatmap.pdf`]
 - That ecotypes predict survival holds for every method.
 - Which tumours belong to which ecotype does not. Apart from the basal and HER2 ecotypes, membership
   depends on both the deconvolution method and the sampled reference cells.
+
+### 4.5 Pseudo-bulk and METABRIC differ in composition and in marker behaviour
+
+[Fig. 6a: `results/comparison/distributions/plots/composition_lineage.pdf`;
+Fig. 6b: `.../coherence_vs_agreement.pdf`]
+
+**Composition.**
+- **Subtype mix.** The pseudo-bulk templates (Wu's patients) are 42% ER+, 21% HER2+ and 38% TNBC. METABRIC is 71% ER+, 13% HER2+ and 16% TNBC. Our accuracy test therefore over-represents TNBC-like compositions.
+- **T cells.** The pseudo-bulk truth is T-cell rich: 33% of cells (16% of UMIs) are T/NK cells, against 20% cancer cells. This probably reflects dissociation, which keeps immune cells and loses cancer and stromal cells.
+- **NNLS and MuSiC are outside the tested range.** They place 90–95% of METABRIC tumours below the pseudo-bulk range for T/NK cells (about 1% T cells). Their METABRIC compositions lie largely outside the space their accuracy was measured in.
+- **CIBERSORTx and BayesPrism stay inside it** for every lineage (≤ 1% of tumours outside).
+  - CIBERSORTx's METABRIC make-up (26% T cells, 11% cancer) is the closest to the atlas's dissociated make-up.
+  - This fits a method that reproduces its reference's composition, but without ground truth it can't be told apart from accuracy.
+
+**Gene behaviour.**
+- **Average levels mostly carry over.** Mean expression per gene correlates moderately between platforms: Spearman 0.75 over 16,994 shared genes, and 0.69 over the 2,067 marker genes. Markers are not especially low on the array (19% in METABRIC's bottom quartile, against 25% of all genes).
+- **Co-variation does not carry over.** A type's markers move together across pseudo-bulks (median coherence 0.31) but barely across METABRIC tumours (0.03).
+- **The exceptions are where the methods agree.** The types whose markers stay coherent on the array include Cycling (0.59), myCAF s5 (0.36), IFIT1 T cells, CXCL10 macrophages and iCAF s1. Across 45 types, coherence on METABRIC tracks agreement between methods (ρ = 0.56, p = 6 × 10⁻⁵; with CIBERSORTx: BayesPrism 0.57, MuSiC 0.53).
+- **Pseudo-bulk accuracy follows the pseudo-bulk markers instead.** It tracks coherence in pseudo-bulk (ρ = 0.42, p = 0.006) but not coherence on METABRIC (ρ = 0.09, p = 0.55).
+- **Low expression is not the explanation.** The share of markers near the array background does not predict agreement (ρ = −0.11).
+
+**Interpretation.**
+- This explains why pseudo-bulk accuracy does not predict METABRIC agreement (Section 4.3, ρ = −0.14).
+- On the microarray, most fine cell states no longer leave a coherent marker signal. Methods agree only on the types that still do.
+- **Caveat.** Coherence on METABRIC also depends on how much a type really varies between tumours, which we cannot separate from the platform. Pseudo-bulk mixtures vary by design.
+- Pseudo-bulk gene symbols were not updated to current HGNC names, so 16,994 rather than 18,094 genes were shared.
 
 ## 5. Discussion (~1 page)
 

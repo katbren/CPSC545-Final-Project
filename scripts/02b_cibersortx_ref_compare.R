@@ -6,17 +6,19 @@
 #   labels, reference cells and genes as every other method (config.R +
 #   deconv_utils.R: load_sc, select_reference_cells, make_jobs).
 #   For the Wu et al. reproduction (Aim 1) use scripts/02_cibersortx_ref.R.
-#   Comparison arm only (cfg$arm == "comparison", the default): the reference keeps
-#   types with >= cfg$ref_min_patients (= 2) patients (deconv_utils.R); excluded
-#   types are filled with 0 by 03_cibersortx_collect.R. Stops in any other arm,
-#   because ref/cibersortx/cmp_<job>/ is not split by arm.
+#   Comparison arm (default): the reference keeps types with >= cfg$ref_min_patients (= 2)
+#   patients (deconv_utils.R); excluded types are filled with 0 by 03_cibersortx_collect.R.
+#   Reproduction arm (ARM=reproduction, pseudo-bulk only): 15% of each type's cells, types
+#   with >= 1 patient, as the NNLS/MuSiC reproduction runs. Folders: cmp_<job> / rep_<job>.
 #
 # HOW TO RUN (repo root, on a compute node / sbatch)
 #   Rscript scripts/02b_cibersortx_ref_compare.R metabric
 #   Rscript scripts/02b_cibersortx_ref_compare.R pseudobulk
 #   then, per job:  sbatch slurm/02_cibersortx.sbatch cmp_<job>   (job = metabric, fold1..)
+#   Reproduction arm: ARM=reproduction Rscript scripts/02b_cibersortx_ref_compare.R pseudobulk
+#                     then sbatch --export=ALL,ARM=reproduction,DEV_MODE=FALSE slurm/02_cibersortx.sbatch rep_fold<k>
 #
-# OUTPUTS  ref/cibersortx/cmp_<job>/data/
+# OUTPUTS  ref/cibersortx/{cmp,rep}_<job>/data/
 #   refsample.txt   GeneSymbol + one column per reference cell (raw counts),
 #                   header = CIBERSORTx-safe label
 #   mixture.txt     GeneSymbol + bulk samples (linear / summed counts)
@@ -37,9 +39,13 @@ need <- c("ref_max_cells", "metabric_file", "results_dir")
 if (length(miss <- setdiff(need, names(cfg))))
   stop("config.R is missing ", paste(miss, collapse = ", "),
        " - scripts/config.R is out of date (missing fields above)")
-if (cfg$arm != "comparison")
-  stop("02b exports the comparison arm only (cfg$arm = '", cfg$arm,
-       "'); use scripts/02_cibersortx_ref.R for the reproduction", call. = FALSE)
+# Run folders are split by arm: cmp_<job> (comparison) and rep_<job> (reproduction).
+# The reproduction arm's METABRIC run is Wu-style (02_cibersortx_ref.R, run wu_fine), so
+# here the reproduction arm exports pseudo-bulk only (15% of each type's cells, as Wu).
+prefix <- c(comparison = "cmp_", reproduction = "rep_")[[cfg$arm]]
+if (cfg$arm == "reproduction" && mode == "metabric")
+  stop("reproduction-arm METABRIC is the Wu-style run: sbatch slurm/02_cibersortx.sbatch wu_fine",
+       call. = FALSE)
 if (cfg$dev_mode) warning("dev_mode = TRUE: ref_max_cells = ", cfg$ref_max_cells,
                           " (test run only)", call. = FALSE)
 
@@ -68,7 +74,7 @@ for (job in make_jobs(mode, cfg, unique(sc$meta$patient))) {
   genes <- intersect(rownames(counts), rownames(job$bulk))
   if (!is.null(common)) genes <- intersect(genes, common)
 
-  dir <- here("ref", "cibersortx", paste0("cmp_", job$name), "data")
+  dir <- here("ref", "cibersortx", paste0(prefix, job$name), "data")
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   R <- counts[genes, ref_idx]
   write_tab(R, safe(sc$meta$label[ref_idx]), file.path(dir, "refsample.txt"))
