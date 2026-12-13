@@ -14,7 +14,10 @@
 # HOW TO RUN (repo root, on a compute node / sbatch)
 #   Rscript scripts/02b_cibersortx_ref_compare.R metabric
 #   Rscript scripts/02b_cibersortx_ref_compare.R pseudobulk
-#   then, per job:  sbatch slurm/02_cibersortx.sbatch cmp_<job>   (job = metabric, fold1..)
+#   Rscript scripts/02b_cibersortx_ref_compare.R tumour_insample   # in-sample check: job tumours_insample
+#   Rscript scripts/02b_cibersortx_ref_compare.R tumour_heldout    #   ... and tumours_fold1..5
+#   (needs scripts/simulate_tumour_pseudobulk.R first; see make_jobs() in deconv_utils.R)
+#   then, per job:  sbatch slurm/02_cibersortx.sbatch cmp_<job>   (job = metabric, fold1.., tumours_insample, tumours_fold1..)
 #   Reproduction arm: ARM=reproduction Rscript scripts/02b_cibersortx_ref_compare.R pseudobulk
 #                     then sbatch --export=ALL,ARM=reproduction,DEV_MODE=FALSE slurm/02_cibersortx.sbatch rep_fold<k>
 #
@@ -34,7 +37,8 @@ source(here("scripts", "config.R"))
 source(here("scripts", "deconv_utils.R"))
 source(here("scripts", "utils_symbols.R"))
 
-mode <- match.arg(commandArgs(trailingOnly = TRUE)[1], c("metabric", "pseudobulk"))
+mode <- match.arg(commandArgs(trailingOnly = TRUE)[1],
+                  c("metabric", "pseudobulk", "tumour_insample", "tumour_heldout"))
 need <- c("ref_max_cells", "metabric_file", "results_dir")
 if (length(miss <- setdiff(need, names(cfg))))
   stop("config.R is missing ", paste(miss, collapse = ", "),

@@ -1,0 +1,28 @@
+BayesPrism 2.2.3 | mode: tumour_heldout | FULL RUN | 2026-12-12 14:16:51 | 32 cores
+Arm: comparison | ref_min_patients = 2 | FULL RUN
+Settings: ref_max_cells=200, gene groups removed=Rb/Mrp/other_Rb/chrM/MALAT1/chrX/chrY, exp.cells=5, protein_coding=TRUE, key=none
+
+[tumours_fold1] reference: 40064 cells from 20 patients, 43 types | bulk samples: 6
+  genes: 18094 shared with bulk/genes_common -> 16245 after cleanup.genes -> 14779 used (protein-coding)
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1; Myeloid_c7_Monocyte_3_FCGR3A; T_cells_c5_CD8+_GZMK
+  run time: 7.2 min
+
+[tumours_fold2] reference: 47842 cells from 21 patients, 45 types | bulk samples: 5
+  genes: 18094 shared with bulk/genes_common -> 16335 after cleanup.genes -> 14860 used (protein-coding)
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  run time: 8.0 min
+
+[tumours_fold3] reference: 49417 cells from 21 patients, 45 types | bulk samples: 5
+  genes: 18094 shared with bulk/genes_common -> 16325 after cleanup.genes -> 14856 used (protein-coding)
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  run time: 8.1 min
+
+[tumours_fold4] reference: 46921 cells from 21 patients, 45 types | bulk samples: 5
+  genes: 18094 shared with bulk/genes_common -> 16360 after cleanup.genes -> 14883 used (protein-coding)
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  run time: 8.4 min
+
+[tumours_fold5] reference: 49739 cells from 21 patients, 45 types | bulk samples: 5
+  genes: 18094 shared with bulk/genes_common -> 16380 after cleanup.genes -> 14902 used (protein-coding)
+  types excluded from reference (< 2 patients with >= 5 cells; written as 0): Myeloid_c5_Macrophage_3_SIGLEC1
+  run time: 8.3 min

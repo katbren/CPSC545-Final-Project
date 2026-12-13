@@ -13,6 +13,8 @@
 #   Method comparison (inputs from 02b_cibersortx_ref_compare.R, run that first):
 #     sbatch slurm/02_cibersortx.sbatch cmp_metabric
 #     sbatch slurm/02_cibersortx.sbatch cmp_fold1    # ... cmp_fold5
+#   In-sample check (inputs from 02b ... tumour_insample / tumour_heldout):
+#     sbatch --export=ALL,DEV_MODE=FALSE slurm/02_cibersortx.sbatch cmp_tumours_insample   # and cmp_tumours_fold1..5
 #   Reproduction-arm pseudo-bulk (inputs from ARM=reproduction 02b ... pseudobulk):
 #     sbatch --export=ALL,ARM=reproduction,DEV_MODE=FALSE slurm/02_cibersortx.sbatch rep_fold1   # ... rep_fold5
 # Wu's settings (ecotypes/run_docker_cibersortx.sh): signature G.min 300,
@@ -21,7 +23,7 @@
 # for METABRIC (none for pseudo-bulk, as Wu).
 # Needs ~/.cibersortx (chmod 600):  CIBERSORTX_USER=<email>  CIBERSORTX_TOKEN=<token>
 set -euo pipefail
-RUN=${1:?usage: sbatch slurm/02_cibersortx.sbatch <wu_fine|wu_major|cmp_metabric|cmp_foldK|rep_foldK>}
+RUN=${1:?usage: sbatch slurm/02_cibersortx.sbatch <wu_fine|wu_major|cmp_metabric|cmp_foldK|rep_foldK|cmp_tumours_insample|cmp_tumours_foldK>}
 WORK=ref/cibersortx/$RUN            # ref/cibersortx is a git-ignored link to scratch
 SIF=ref/containers/cibersortx_fractions.sif
 [ -r "$HOME/.cibersortx" ] || { echo "missing ~/.cibersortx"; exit 1; }
@@ -39,7 +41,7 @@ case $RUN in
     cp data/metabric_mixture_linear_common.txt "$WORK/data/mixture.txt"
     SMODE=TRUE ;;
   cmp_metabric) SMODE=TRUE ;;
-  cmp_fold*|rep_fold*) SMODE=FALSE ;;
+  cmp_fold*|rep_fold*|cmp_tumours_*|rep_tumours_*) SMODE=FALSE ;;   # scRNA-derived pseudo-bulk: no platform shift
   *) echo "unknown run $RUN"; exit 1 ;;
 esac
 for f in refsample.txt mixture.txt; do

@@ -5,8 +5,9 @@ Steven Chen, Brennan Katsube. CPSC 545 final report (draft, 2026-12-11)
 > Status (Dec 11): All sections are drafted from the finished runs (Dec 4), plus two Dec 11 additions:
 > the in-sample check (3.2, Table 2b) and the lineage table/figure (Table 3, Fig. 3c). Brennan filled in
 > the Abstract, 3.3 (MuSiC/NNLS settings), 3.4, the Discussion's main answer, and reviewed 4.2. Every
-> number was re-checked against `results/`. Still to do: figures for the final layout; CIBERSORTx and
-> BayesPrism in-sample runs (Steven; `tumour_insample` / `tumour_heldout` modes); Steven's review.
+> number was re-checked against `results/`. Still to do: figures for the final layout; Steven's review.
+> Dec 12 (Steven): CIBERSORTx and BayesPrism in-sample runs added to Table 2b; reproduction-arm
+> CIBERSORTx/BayesPrism pseudo-bulk added to 4.2.
 > Target length: 10 pages including figures. Suggested split: Steven writes Sections 3.1, 3.3, 3.5,
 > 3.6 and 4.1/4.3/4.4; Brennan writes Sections 3.2, 3.4 and 4.2.
 
@@ -21,7 +22,8 @@ an NNLS baseline. On 500 pseudo-bulk mixtures from held-out patients, BayesPrism
 of the 43 testable cell states (36 with r ≥ 0.39), ahead of MuSiC (30), CIBERSORTx (29) and NNLS
 (10). Held out, CIBERSORTx reached a median per-state r of 0.49, against 0.64 in the paper's
 in-sample check. Rebuilding that check on the same 26 tumours showed that including the test tumour
-in the reference alone raised MuSiC's median r from 0.43 to 0.52 and NNLS's from 0.24 to 0.36.
+in the reference alone raised CIBERSORTx's median r from 0.49 to 0.59, close to the paper's value,
+and raised every other gene-selecting method by 0.09–0.12.
 On METABRIC, the methods gave very different compositions, and their per-state
 agreement with CIBERSORTx was low (median r 0.06–0.36). Pseudo-bulk accuracy did not predict this
 agreement. Re-clustering the other three methods' fractions gave ecotypes with ARI 0.13–0.32
@@ -304,11 +306,15 @@ types; reliable at r ≥ 0.388. [Fig. 2b: `results/comparison/scores/plots/insam
 
 | Method | Median r per type, held out → in-sample | Reliable types | Types higher in-sample | Paired Wilcoxon p | Median r per tumour |
 |---|---|---|---|---|---|
+| CIBERSORTx | 0.49 → **0.59** | 26 → 35 | 32 of 43 | **0.0001** | 0.49 → 0.69 |
+| BayesPrism (UMI truth) | 0.56 → **0.67** | 28 → 34 | 34 of 43 | **0.0005** | 0.73 → 0.79 |
 | MuSiC | 0.43 → **0.52** | 23 → 27 | 30 of 43 | **0.03** | 0.53 → 0.59 |
 | NNLS | 0.24 → **0.36** | 15 → 19 | 24 of 39 | 0.11 | 0.23 → **0.56** |
 | MuSiC, all genes | 0.35 → 0.30 | 18 → 17 | 21 of 42 | 0.70 | 0.27 → 0.28 |
 
-- **Leakage inflates accuracy for the methods that select or weight genes using the reference.**
+- **Leakage inflates accuracy for every method that learns from the reference.**
+  - CIBERSORTx gains 0.10 in median r and 9 reliable types (26 → 35), and BayesPrism gains 0.12 and
+    6 types; both shifts are clear (paired Wilcoxon p < 0.001; 32 and 34 of 43 types higher in-sample).
   - MuSiC gains 0.09 in median r and 4 reliable types, and NNLS gains 0.12 and 4 types.
   - The gain is uneven across types: the median paired gain per type is 0.02 (MuSiC) and 0.07 (NNLS),
     and a few types gain a lot: for NNLS, Cancer Basal SC (0.24 → 0.90) and T-regs (0.18 → 0.68);
@@ -317,11 +323,13 @@ types; reliable at r ≥ 0.388. [Fig. 2b: `results/comparison/scores/plots/insam
     flattering one.
   - MuSiC's unweighted all-gene fit shows no gain. This fits the idea that leakage acts through the
     genes a method picks (NNLS markers) or up-weights (MuSiC), which are then tuned to the test cells.
-- **Size of the effect.** Leakage alone moves MuSiC and NNLS by 0.09–0.12 in median r, similar to
-  the 0.15 gap between Wu's in-sample CIBERSORTx and our held-out CIBERSORTx. Held out, the 26 whole
-  tumours were harder than the 500 mixtures for MuSiC (0.43 vs 0.55), so the mixture design matters
-  too. CIBERSORTx's own in-sample vs held-out numbers need CIBERSORTx runs of the same 26 tumours
-  (pending).
+- **Size of the effect.** Leakage alone moves every gene-selecting method by 0.09–0.12 in median r.
+  For CIBERSORTx it explains most of the 0.15 gap to Wu: rebuilt in-sample, our CIBERSORTx reaches
+  0.59 with 35 reliable types, close to the paper's 0.64 and 32 (of 46 types); held out on the same 26
+  tumours it falls to 0.49 with 26. The remaining ~0.05 is within what differs between the two runs
+  (types scored, reference sampling, CIBERSORTx version). The mixture design matters less for
+  CIBERSORTx (0.49 on both the 26 whole tumours and the 500 mixtures) than for MuSiC (0.43 vs 0.55)
+  and BayesPrism (0.56 vs 0.64). [`results/comparison/scores/insample_*.csv`]
 - **Reproduction-arm references give the same accuracy.** Re-running every method on the reproduction
   arm's 500 held-out mixtures (references from a random 15% of each type's cells, as Wu did, instead of
   at most 200 cells per patient) changed little: BayesPrism 36 reliable types, median r 0.63 (comparison
@@ -484,8 +492,8 @@ Fig. 6b: `.../coherence_vs_agreement.pdf`]
   - Membership is fragile even within one method: re-sampling CIBERSORTx's reference cells alone
     gives ARI 0.47, a noise floor that every other method falls below.
 - **The paper's accuracy check was optimistic.** Held out, CIBERSORTx lost about 0.15 in median r.
-  On identical tumours, putting the test tumour in the reference raised MuSiC's and NNLS's median r
-  by 0.09–0.12, so leakage can account for much of that gap. Accuracy checks should hold the test
+  On identical tumours, putting the test tumour in the reference raised CIBERSORTx from 0.49 to 0.59
+  (and the other gene-selecting methods by 0.09–0.12), so leakage accounts for most of that gap. Accuracy checks should hold the test
   patients out of the reference.
 - **Platform, not accuracy, shapes the METABRIC composition.** CIBERSORTx's high METABRIC T-cell
   share, despite under-estimating T cells on pseudo-bulk, and its closeness to the atlas's own

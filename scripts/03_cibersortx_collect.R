@@ -14,6 +14,9 @@
 #   cmp_fold<k>   ref/cibersortx/cmp_fold<k>/fractions.csv, and once every fold in
 #                 patient_folds.csv is done: <cfg$results_dir>/pseudobulk_cibersortx.csv
 #                 (all folds stacked, as run_nnls.R / run_music.R do)
+#   cmp_tumours_insample  <cfg$results_dir>/tumour_insample_cibersortx.csv  (in-sample check)
+#   cmp_tumours_fold<k>   ref/cibersortx/<run>/fractions.csv; once all folds are done:
+#                         <cfg$results_dir>/tumour_heldout_cibersortx.csv
 #   The reproduction runs don't depend on config.R settings, so they always go
 #   to results/reproduction/fractions (the reproduction arm's folder). The cmp_*
 #   runs are comparison-arm only (02b_cibersortx_ref_compare.R enforces this).
@@ -48,6 +51,7 @@ if (startsWith(run, "wu_")) {
   stopifnot(!anyNA(colnames(F)))
   cell_types <- labs$label
   out <- if (run == "cmp_metabric") here(cfg$results_dir, "metabric_cibersortx.csv")
+         else if (grepl("_tumours_insample$", run)) here(cfg$results_dir, "tumour_insample_cibersortx.csv")
          else here("ref", "cibersortx", run, "fractions.csv")
 } else stop("unknown run: ", run)
 
@@ -65,13 +69,16 @@ write_fractions(F, cell_types, out)
 fwrite(qc, sub("\\.csv$", "_qc.csv", out))
 cat(sprintf("wrote %s: %d samples x %d cell types\n", out, nrow(F), length(cell_types)))
 
-# pseudo-bulk: stack the folds into one file once all of them are collected
-if (grepl("^(cmp|rep)_fold", run)) {
+# per-fold runs (pseudo-bulk or held-out whole tumours): stack the folds into one file
+# once all of them are collected
+if (grepl("^(cmp|rep)_(tumours_)?fold", run)) {
+  stem  <- sub("fold[0-9]+$", "fold", run)                       # e.g. cmp_fold, cmp_tumours_fold
   folds <- sort(unique(read.csv(here(cfg$out_dir, "patient_folds.csv"))$fold))
-  fs <- here("ref", "cibersortx", paste0(substr(run, 1, 4), "fold", folds), "fractions.csv")
+  fs <- here("ref", "cibersortx", paste0(stem, folds), "fractions.csv")
   if (all(file.exists(fs))) {
     all_f <- do.call(rbind, lapply(fs, function(f) as.matrix(read.csv(f, row.names = 1, check.names = FALSE))))
-    pb <- here(cfg$results_dir, "pseudobulk_cibersortx.csv")
+    pb <- here(cfg$results_dir, if (grepl("tumours_", run)) "tumour_heldout_cibersortx.csv"
+                                else "pseudobulk_cibersortx.csv")
     write_fractions(all_f, cell_types, pb)
     fwrite(rbindlist(lapply(sub("\\.csv$", "_qc.csv", fs), fread)), sub("\\.csv$", "_qc.csv", pb))
     cat(sprintf("all %d folds done: wrote %s (%d samples)\n", length(fs), pb, nrow(all_f)))
