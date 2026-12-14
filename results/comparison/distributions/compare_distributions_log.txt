@@ -1,5 +1,5 @@
-compare_distributions.R | 2026-12-11 13:57:01 | Arm: comparison | ref_min_patients = 2 | FULL RUN
-Pseudo-bulk: 500 mixtures, 29733 genes, 46 cell types (fold1, fold2, fold3, fold4, fold5)
+compare_distributions.R | 2026-12-13 17:09:11 | Arm: comparison | ref_min_patients = 2 | FULL RUN
+Pseudo-bulk: 500 mixtures, 29664 genes, 46 cell types (fold1, fold2, fold3, fold4, fold5)
 METABRIC: 1980 tumours, 20184 genes; methods: nnls, music, cibersortx, bayesprism
 
 A. Mean fraction per lineage (pseudo-bulk truth vs METABRIC estimates):
@@ -36,73 +36,73 @@ Subtype mix (share):
     TNBC             0.162                            0.376       0.385
     other/unknown    0.008                            0.000       0.000
 
-D. 16994 shared genes; 2067 marker genes for 45 types (NNLS markers, all 26 patients)
+D. 18094 shared genes; 2181 marker genes for 45 types (NNLS markers, all 26 patients)
 
 Gene means, pseudo-bulk vs METABRIC (Spearman):
-          genes     n   rho        p   n.1 share_low_on_array
-     all shared 16994 0.752  0.0e+00 16994              0.250
-   marker genes  2067 0.689 8.3e-291  2067              0.191
+          genes     n   rho         p   n.1 share_low_on_array
+     all shared 18094 0.753  0.00e+00 18094              0.250
+   marker genes  2181 0.690 1.34e-307  2181              0.189
 
-Marker coherence, median over types: pseudo-bulk 0.31, METABRIC 0.03
+Marker coherence, median over types: pseudo-bulk 0.30, METABRIC 0.02
 
 Per type (sorted by METABRIC coherence):
                         cell_type n_markers low_on_array coherence_pb coherence_mb median_pair_r pb_accuracy_median
-             T_cells_c1_CD4+_IL7R        15        0.000        0.347      -0.0095        0.0783               0.37
-      Endothelial Lymphatic LYVE1        46        0.283        0.128       0.0057        0.1663               0.36
-               CAFs myCAF like s4        48        0.229        0.179       0.0059       -0.0540               0.51
-            T_cells_c4_CD8+_ZFP36        41        0.073        0.342       0.0064        0.0611               0.48
-             T_cells_c7_CD8+_IFNG        46        0.152        0.286       0.0073        0.4181               0.51
-     Myeloid_c7_Monocyte_3_FCGR3A        49        0.327        0.072       0.0088        0.2909                 NA
-      Myeloid_c12_Monocyte_1_IL1B        22        0.136        0.145       0.0093       -0.2181               0.27
-                    B cells Naive        49        0.265        0.145       0.0096        0.1020               0.11
-         T_cells_c9_NK_cells_AREG        49        0.367        0.270       0.0097        0.0342               0.60
-            PVL Differentiated s3        50        0.260        0.396       0.0131        0.1754               0.62
-                  PVL Immature s1        49        0.224        0.368       0.0135        0.0659               0.61
-     T_cells_c2_CD4+_T-regs_FOXP3        48        0.208        0.312       0.0138        0.0109               0.61
-           Myeloid_c3_cDC1_CLEC9A        46        0.239        0.091       0.0146        0.0510               0.28
-               Endothelial CXCL12        47        0.085        0.420       0.0151        0.4203               0.68
-            CAFs MSC iCAF-like s2        47        0.319        0.222       0.0161        0.2332               0.25
-          Myeloid_c4_DCs_pDC_IRF7        48        0.396        0.115       0.0184        0.2407               0.50
-     T_cells_c10_NKT_cells_FCGR3A        49        0.347        0.198       0.0184       -0.3053               0.68
-                   B cells Memory        47        0.149        0.140       0.0207        0.4388               0.34
-             T_cells_c5_CD8+_GZMK        45        0.111        0.220       0.0220       -0.1624                 NA
-    Myeloid_c10_Macrophage_1_EGR1        48        0.042        0.389       0.0229        0.0366               0.65
-                  Cancer Basal SC        49        0.245        0.150       0.0235        0.2284               0.46
-                  PVL_Immature s2        49        0.122        0.411       0.0251        0.0351               0.56
-     Myeloid_c8_Monocyte_2_S100A9        49        0.245        0.212       0.0257        0.4717               0.48
-            CAFs Transitioning s3        46        0.152        0.195       0.0267        0.0210               0.27
-            Myeloid_c11_cDC2_CD1C        49        0.204        0.167       0.0301       -0.0266               0.30
-              Myeloid_c0_DC_LAMP3        50        0.300        0.102       0.0301        0.3719               0.53
-             T_cells_c8_CD8+_LAG3        47        0.149        0.308       0.0319        0.1083               0.40
-       T_cells_c3_CD4+_Tfh_CXCL13        49        0.163        0.278       0.0392       -0.0472               0.50
-                Endothelial ACKR1        47        0.277        0.507       0.0442        0.1405               0.83
-                 Endothelial RGS5        47        0.128        0.365       0.0460        0.2919               0.39
-                   Cancer Her2 SC        47        0.128        0.324       0.0478        0.7252               0.26
-                     Plasmablasts        45        0.178        0.260       0.0588        0.3669               0.65
-                   Cancer LumB SC        39        0.154        0.208       0.0640        0.6315               0.32
-                   Cancer LumA SC        45        0.178        0.387       0.0694        0.0015               0.64
-                   Mature Luminal        48        0.125        0.332       0.0787        0.5078               0.26
-             Myeloid_c2_LAM2_APOE        46        0.087        0.380       0.0875        0.5870               0.51
-            Myeloid_c1_LAM1_FABP5        48        0.083        0.343       0.1051        0.1102               0.31
-             T_cells_c0_CD4+_CCR7        48        0.042        0.299       0.1068        0.4311               0.54
-              Luminal Progenitors        46        0.239        0.484       0.1196        0.7376               0.69
-            CAFs MSC iCAF-like s1        49        0.286        0.366       0.1396        0.6081               0.49
-                    Myoepithelial        47        0.319        0.307       0.1434        0.5069               0.76
-   Myeloid_c9_Macrophage_2_CXCL10        47        0.106        0.359       0.1808        0.7036               0.37
-                 T_cells_c6_IFIT1        45        0.022        0.416       0.2402        0.2780               0.25
-               CAFs myCAF like s5        50        0.120        0.517       0.3623        0.7552               0.42
-                          Cycling        46        0.087        0.758       0.5935        0.5278               0.66
+             T_cells_c1_CD4+_IL7R        16        0.000        0.370      0.00086        0.0783               0.37
+            T_cells_c4_CD8+_ZFP36        42        0.095        0.336      0.00348        0.0611               0.48
+               CAFs myCAF like s4        50        0.240        0.180      0.00464       -0.0540               0.51
+      Endothelial Lymphatic LYVE1        50        0.280        0.129      0.00521        0.1663               0.36
+      Myeloid_c12_Monocyte_1_IL1B        23        0.130        0.140      0.00850       -0.2181               0.27
+                    B cells Naive        50        0.260        0.139      0.00853        0.1020               0.11
+     Myeloid_c7_Monocyte_3_FCGR3A        50        0.340        0.073      0.00856        0.2909                 NA
+             T_cells_c7_CD8+_IFNG        50        0.140        0.300      0.00936        0.4181               0.51
+         T_cells_c9_NK_cells_AREG        50        0.360        0.272      0.00966        0.0342               0.60
+           Myeloid_c3_cDC1_CLEC9A        50        0.200        0.087      0.00975        0.0510               0.28
+            PVL Differentiated s3        50        0.260        0.396      0.01307        0.1754               0.62
+                  PVL Immature s1        50        0.240        0.373      0.01315        0.0659               0.61
+     T_cells_c2_CD4+_T-regs_FOXP3        50        0.240        0.305      0.01374        0.0109               0.61
+            CAFs MSC iCAF-like s2        50        0.320        0.233      0.01400        0.2332               0.25
+               Endothelial CXCL12        50        0.080        0.429      0.01415        0.4203               0.68
+     T_cells_c10_NKT_cells_FCGR3A        50        0.360        0.198      0.01672       -0.3053               0.68
+          Myeloid_c4_DCs_pDC_IRF7        50        0.380        0.116      0.01720        0.2407               0.50
+    Myeloid_c10_Macrophage_1_EGR1        50        0.040        0.380      0.02017        0.0366               0.65
+                   B cells Memory        50        0.140        0.152      0.02138        0.4388               0.34
+            CAFs Transitioning s3        50        0.180        0.191      0.02242        0.0210               0.27
+             T_cells_c5_CD8+_GZMK        50        0.100        0.205      0.02247       -0.1624                 NA
+                  Cancer Basal SC        50        0.240        0.153      0.02330        0.2284               0.46
+     Myeloid_c8_Monocyte_2_S100A9        50        0.240        0.216      0.02441        0.4717               0.48
+             T_cells_c8_CD8+_LAG3        50        0.160        0.284      0.02468        0.1083               0.40
+                  PVL_Immature s2        50        0.120        0.394      0.02490        0.0351               0.56
+            Myeloid_c11_cDC2_CD1C        50        0.200        0.158      0.02743       -0.0266               0.30
+              Myeloid_c0_DC_LAMP3        50        0.300        0.102      0.03011        0.3719               0.53
+                Endothelial ACKR1        50        0.260        0.482      0.03778        0.1405               0.83
+       T_cells_c3_CD4+_Tfh_CXCL13        50        0.160        0.283      0.03921       -0.0472               0.50
+                 Endothelial RGS5        50        0.120        0.362      0.04810        0.2919               0.39
+                   Cancer Her2 SC        50        0.140        0.316      0.04839        0.7252               0.26
+                   Cancer LumB SC        50        0.160        0.227      0.05688        0.6315               0.32
+                     Plasmablasts        50        0.180        0.250      0.05703        0.3669               0.65
+                   Cancer LumA SC        50        0.160        0.404      0.08029        0.0015               0.64
+             Myeloid_c2_LAM2_APOE        50        0.080        0.363      0.08046        0.5870               0.51
+                   Mature Luminal        50        0.120        0.329      0.08177        0.5078               0.26
+            Myeloid_c1_LAM1_FABP5        50        0.080        0.326      0.10205        0.1102               0.31
+             T_cells_c0_CD4+_CCR7        50        0.040        0.292      0.10833        0.4311               0.54
+              Luminal Progenitors        50        0.220        0.487      0.11210        0.7376               0.69
+            CAFs MSC iCAF-like s1        50        0.280        0.362      0.14027        0.6081               0.49
+                    Myoepithelial        50        0.340        0.313      0.14118        0.5069               0.76
+   Myeloid_c9_Macrophage_2_CXCL10        50        0.100        0.360      0.18169        0.7036               0.37
+                 T_cells_c6_IFIT1        50        0.040        0.405      0.21110        0.2780               0.25
+               CAFs myCAF like s5        50        0.120        0.517      0.36226        0.7552               0.42
+                          Cycling        50        0.100        0.741      0.56347        0.5278               0.66
 
 Link tests (Spearman across cell types):
                 x                    y     rho        p  n
-     coherence_mb        median_pair_r  0.5607 6.17e-05 45
-   coherence_drop        median_pair_r -0.0636 6.78e-01 45
-     low_on_array        median_pair_r -0.1073 4.83e-01 45
-     coherence_mb       agree_cbx_nnls  0.2392 2.49e-01 25
-     coherence_mb      agree_cbx_music  0.5287 7.91e-03 24
-     coherence_mb agree_cbx_bayesprism  0.5665 4.97e-05 45
-     coherence_pb   pb_accuracy_median  0.4153 5.62e-03 43
-     coherence_mb   pb_accuracy_median  0.0935 5.51e-01 43
-     coherence_pb         coherence_mb  0.4756 9.60e-04 45
+     coherence_mb        median_pair_r  0.5769 3.35e-05 45
+   coherence_drop        median_pair_r -0.0208 8.92e-01 45
+     low_on_array        median_pair_r -0.1262 4.09e-01 45
+     coherence_mb       agree_cbx_nnls  0.1923 3.57e-01 25
+     coherence_mb      agree_cbx_music  0.5383 6.66e-03 24
+     coherence_mb agree_cbx_bayesprism  0.5747 3.65e-05 45
+     coherence_pb   pb_accuracy_median  0.4239 4.62e-03 43
+     coherence_mb   pb_accuracy_median  0.1175 4.53e-01 43
+     coherence_pb         coherence_mb  0.4696 1.14e-03 45
 
 Done. Outputs in /home/sche455/CPSC545-repo/results/comparison/distributions
