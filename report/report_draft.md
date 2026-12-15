@@ -8,11 +8,11 @@ Wu et al. (2021) deconvolved 1,985 METABRIC bulk tumours with CIBERSORTx, using 
 breast cancer atlas as the reference, and clustered the estimated cell-state fractions into nine
 "ecotypes" with distinct survival. We asked whether these ecotypes depend on the choice of
 deconvolution method. Keeping the reference, genes and clustering fixed, we compared CIBERSORTx,
-MuSiC, BayesPrism and an NNLS baseline. On 500 pseudo-bulk mixtures from held-out patients,
+MuSiC, BayesPrism, and an NNLS baseline. On 500 pseudo-bulk mixtures from held-out patients,
 BayesPrism recovered the most of the 43 testable cell states (36 with r ≥ 0.39), ahead of MuSiC
 (30), CIBERSORTx (29) and NNLS (10). Rebuilding the paper's in-sample accuracy check showed that
 including the test tumour in the reference raised CIBERSORTx's median r from 0.49 to 0.59, which
-explains most of the gap to the published 0.64. On METABRIC the methods disagreed: per-state
+explains most of the gap to the published 0.64. On METABRIC, the methods disagreed: per-state
 agreement with CIBERSORTx had a median r of 0.06–0.36, unrelated to pseudo-bulk accuracy. Ecotypes
 from the other methods matched our CIBERSORTx reproduction with ARI 0.13–0.32, against 0.47 when
 only the CIBERSORTx reference cells were re-sampled. Every method's ecotypes still separated overall
@@ -33,7 +33,7 @@ the immune-rich E4 a good one. As a robustness check, they repeated the analysis
 et al. 2019) on 32 well-predicted states, which tests a second method but only on a restricted set of
 cell types.
 
-There are reasons to expect the method to matter. Deconvolution methods differ in their noise model,
+It is expected that the choice of deconvolution method matters. These methods differ in their noise model,
 in whether they use a signature matrix or all genes, in how they handle differences between the bulk
 and reference platforms, and in whether they estimate fractions of cells or of mRNA. Benchmarks find
 that methods disagree most on rare and closely related states (Avila Cobos et al. 2020; Hu & Chikina
@@ -102,7 +102,7 @@ tumours. A state is reliable at r ≥ 0.388 (Wu's threshold, p < 0.05 at n = 26)
 r ≥ 0.5. We also report the per-sample correlation, RMSE and bias.
 
 **In-sample check.** Wu et al. validated CIBERSORTx on 26 pseudo-bulks, one per tumour, using a
-reference built from the same tumours. To measure how much this flatters accuracy, we rebuilt the
+reference built from the same tumours. To measure how much this inflates accuracy, we rebuilt the
 check: each of the 26 whole-tumour pseudo-bulks (the sum of all of a patient's cells, with that
 patient's real composition as truth) was deconvolved twice, once with the reference from all 26
 patients (in-sample, as in the paper) and once with its fold's reference, which excludes that patient
@@ -182,7 +182,7 @@ observed and reconstructed expression, and all 46 states were non-zero in at lea
 four cancer-cell subtype states each peaked in the matching PAM50 group, except that LumA tumours
 received more LumB_SC than LumA_SC. Cycling cells made up 14.7% of each tumour on average.
 
-Following Wu's clustering recipe, cola's own preferred number of clusters was k = 9, the same as
+Following Wu's clustering approach, cola's own preferred number of clusters was k = 9, the same as
 Wu's, and the partition was stable (1 − PAC 0.92, mean silhouette 0.82). Ecotype sizes were 154–264
 tumours, against Wu's 160–269 (Table 1, Figure 1). Wu's two named poor-outcome ecotypes were clearly
 recovered: the basal/proliferative ecotype (our E5 = Wu's E3, identical size of 205 tumours) and the
@@ -249,7 +249,7 @@ each state's cells instead of up to 200 cells per patient, changed little: Bayes
 states (median r 0.63), CIBERSORTx 30 (0.49), MuSiC 28 (0.51), MuSiC all-gene 13 (0.27) and NNLS 14
 (0.30). The ranking therefore does not depend on how reference cells are sampled.
 
-Some states were easy and some hard for every method. Myoepithelial cells, ACKR1 endothelium and EGR1
+For each method, certain cell state fractions were challenging to estimate, whilst others were easier. Myoepithelial cells, ACKR1 endothelium and EGR1
 macrophages reached r ≥ 0.5 with all four methods, whereas naive B cells, LumB_SC cancer cells and
 mature luminal cells stayed below 0.39 for all four. CIBERSORTx recovered Her2_SC poorly (r = 0.17),
 even though this state defines the HER2 ecotype. Few states passed r ≥ 0.5 in every fold (at most 10,
@@ -288,7 +288,7 @@ Leakage inflated accuracy for every method except MuSiC's unweighted fit, by 0.0
 CIBERSORTx gained nine reliable states and BayesPrism six, and both shifts were consistent across
 states (p < 0.001). The gain was uneven: for NNLS, Cancer Basal_SC rose from 0.24 to 0.90 and
 regulatory T cells from 0.18 to 0.68; for MuSiC, cDC2 dendritic cells rose from −0.11 to 0.49. NNLS's
-per-tumour r more than doubled (0.23 → 0.56), so composition-level checks are the most flattering.
+per-tumour r more than doubled (0.23 → 0.56), so composition-level checks are the most optimistically biased.
 The pattern fits leakage acting through what each method learns from the reference cells: the marker
 genes NNLS selects, the genes MuSiC up-weights, the signature CIBERSORTx builds, and the reference
 profiles BayesPrism uses as its prior. MuSiC's unweighted fit, which uses every gene equally, showed
@@ -418,7 +418,7 @@ independent prognostic information depends on the method.
 
 ## 5. Discussion
 
-Our main answer is that the survival association of the ecotypes is a property of the tumours, but
+From our analysis, our main findings are that the survival association of the ecotypes is a property of the tumours, but
 most of the ecotype membership is a property of the method. Every method's ecotypes separated overall
 and disease-specific survival, yet only the basal/proliferative and HER2-enriched poor-prognosis
 ecotypes were recovered across methods. These two are driven by strong cancer-cell programmes that
@@ -445,7 +445,7 @@ Our study has several limitations. The single atlas has only 26 patients, so rar
 or two donors. The pseudo-bulk mixtures come from the same platform as the reference and from a
 patient set with more triple-negative tumours and more T cells than METABRIC, so accuracy on METABRIC
 is likely lower than on pseudo-bulk and may rank the methods differently. Only CIBERSORTx corrects
-explicitly for the platform difference. BayesPrism estimates mRNA fractions and the others cell
+explicitly for the platform difference. BayesPrism estimates mRNA fractions (via UMI fractions) and the others cell
 fractions; we scored each against the matching truth, but its lead narrows when all methods are
 scored against cell fractions. Finally, we analysed 1,980 rather than 1,985 tumours, and cBioPortal
 does not mark the discovery/validation split Wu used.
@@ -463,7 +463,8 @@ pinned `environment.yml` (MuSiC commit f21fe67, BayesPrism commit 1905205, HGNCh
 are fixed, and md5 checksums confirm that the downloaded data and the patient folds are identical on
 both of our clusters. Steven Chen prepared METABRIC, ran CIBERSORTx and BayesPrism, and performed the
 ecotype and survival analyses. Brennan Katsube built the single-cell reference and the pseudo-bulk
-simulator, ran MuSiC and NNLS, and wrote the accuracy scoring.
+simulator, ran MuSiC and NNLS, and wrote the accuracy scoring. Both group members equally contributed to
+the writing and editing of the project presentation and the final report.
 
 ## References
 
